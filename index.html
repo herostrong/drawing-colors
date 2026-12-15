@@ -78,13 +78,14 @@
   .card .thumb svg { width: 100%; height: auto; display: block; }
   .card .thumb .thumb-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
   .card .thumb svg.lines-only .region { fill: none; }
-  .card .name { font-family: "Jua", sans-serif; font-size: 21px; color: #274156; line-height: 1.15; }
+  .card .name { font-family: "Jua", sans-serif; font-size: 21px; color: #274156; line-height: 1.15; word-break: keep-all; }
   .card .badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
   .card .badge {
     font-size: 13px; padding: 2px 12px; border-radius: 999px;
     background: #e3f2fd; color: #1565a8;
   }
   .card .badge.animal { background: #e6f6ec; color: #177245; }
+  .card .badge.princess { background: #ffe3ec; color: #c2255c; }
   .card .badge.status { font-family: "Jua", sans-serif; font-size: 14px; padding: 3px 13px; }
   .card .badge.status.doing { background: #ffe3ec; color: #c2255c; }
   .card .badge.status.done { background: #fff3bf; color: #8a6400; }
@@ -283,7 +284,7 @@
   }
   /* 세로 + 좁은 화면(휴대폰): 버튼·색을 조금 줄여 그림을 키우고 겹침 방지 */
   @media (orientation: portrait) and (max-width: 600px) {
-    .paint-title { font-size: 22px; }
+    .paint-title { font-size: 21px; white-space: normal; word-break: keep-all; line-height: 1.15; }
     .paint-title .hint { display: none; }
     .paint-head { min-height: 56px; padding: 8px 8px 4px; gap: 8px; }
     .back-btn, .done-btn { min-height: 48px; padding: 0 14px; font-size: 17px; }
@@ -351,6 +352,7 @@
     <div class="tabs" role="group" aria-label="그림 종류">
       <button class="tab" data-cat="all" aria-pressed="true">모두</button>
       <button class="tab" data-cat="tale" aria-pressed="false">동화</button>
+      <button class="tab" data-cat="princess" aria-pressed="false">공주</button>
       <button class="tab" data-cat="animal" aria-pressed="false">동물</button>
     </div>
     <div class="grid" id="grid"></div>
@@ -525,6 +527,300 @@ var CHEEKS = function (x1, x2, y, r) {
   return '<circle class="region" cx="' + x1 + '" cy="' + y + '" r="' + r + '"/>'
     + '<circle class="region" cx="' + x2 + '" cy="' + y + '" r="' + r + '"/>';
 };
+
+/* ---------- 공주 그림 도구 (전부 자체 제작 오리지널 디자인) ---------- */
+var HEART = function (x, y, s) {
+  return '<path class="region" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0 20 C-30 -4 -18 -30 0 -15 C18 -30 30 -4 0 20 Z"/>';
+};
+var GEM = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<polygon class="region" points="0,-20 16,-6 0,22 -16,-6"/>'
+    + '<path class="line thin" d="M-16 -6 H16M0 -20 L-7 -6 L0 22M0 -20 L7 -6 L0 22"/></g>';
+};
+var MINIFLOWER = function (x, y, s) {
+  var s2 = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">';
+  for (var i = 0; i < 5; i++) {
+    var a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+    s2 += '<circle class="region" cx="' + (15 * Math.cos(a)).toFixed(1) + '" cy="' + (15 * Math.sin(a)).toFixed(1) + '" r="12"/>';
+  }
+  return s2 + '<circle class="region" cx="0" cy="0" r="10"/></g>';
+};
+var BOW = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="region" d="M-6 0 L-40 -20 Q-52 0 -40 20 Z"/>'
+    + '<path class="region" d="M6 0 L40 -20 Q52 0 40 20 Z"/>'
+    + '<path class="region" d="M-8 10 L-20 38 L-2 32 L4 12 Z"/>'
+    + '<path class="region" d="M8 10 L20 38 L2 32 L-4 12 Z"/>'
+    + '<circle class="region" cx="0" cy="0" r="11"/></g>';
+};
+var SPARKLE = function (x, y, s) {
+  return '<path class="region" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0 -26 Q4 -6 26 0 Q4 6 0 26 Q-4 6 -26 0 Q-4 -6 0 -26 Z"/>';
+};
+var SNOWFLAKE = function (x, y, s) {
+  var arms = '';
+  for (var i = 0; i < 6; i++) {
+    arms += '<g transform="rotate(' + (i * 60) + ')"><path class="line thin" d="M0 0 V-30M0 -18 L-9 -27M0 -18 L9 -27"/></g>';
+  }
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + arms
+    + '<circle class="region" cx="0" cy="0" r="8"/></g>';
+};
+var CROWN = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<polygon class="region" points="-40,16 -40,-16 -19,2 0,-26 19,2 40,-16 40,16"/>'
+    + '<circle class="region" cx="-40" cy="-20" r="8"/><circle class="region" cx="0" cy="-31" r="9"/>'
+    + '<circle class="region" cx="40" cy="-20" r="8"/>'
+    + '<rect class="region" x="-40" y="16" width="80" height="15" rx="7"/>'
+    + '<circle class="region" cx="-20" cy="2" r="8"/><circle class="region" cx="20" cy="2" r="8"/>'
+    + '<path class="region" d="M0 14 C-11 4 -6 -8 0 -3 C6 -8 11 4 0 14 Z"/></g>';
+};
+var TIARA = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="region" d="M-44 18 Q0 -30 44 18 L34 27 Q0 -12 -34 27 Z"/>'
+    + '<circle class="region" cx="-30" cy="2" r="8"/><circle class="region" cx="30" cy="2" r="8"/>'
+    + '<polygon class="region" points="0,-34 13,-14 0,4 -13,-14"/></g>';
+};
+var FLOWERCROWN = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<ellipse class="region" cx="-52" cy="14" rx="18" ry="9" transform="rotate(32 -52 14)"/>'
+    + '<ellipse class="region" cx="52" cy="14" rx="18" ry="9" transform="rotate(-32 52 14)"/>'
+    + MINIFLOWER(-42, 8, 0.85) + MINIFLOWER(-15, -6, 0.95)
+    + MINIFLOWER(15, -6, 0.95) + MINIFLOWER(42, 8, 0.85) + '</g>';
+};
+var ARCHWIN = function (x, y, w, h) {
+  return '<path class="region" d="M' + x + ' ' + (y + h) + ' V' + (y + w / 2)
+    + ' A' + (w / 2) + ' ' + (w / 2) + ' 0 0 1 ' + (x + w) + ' ' + (y + w / 2)
+    + ' V' + (y + h) + ' Z"/>'
+    + '<path class="line thin" d="M' + (x + w / 2) + ' ' + y + ' V' + (y + h)
+    + 'M' + x + ' ' + (y + h * 0.55) + ' H' + (x + w) + '"/>';
+};
+
+/* 공주 한 명을 그립니다. 배경보다 뒤에 그려서 항상 가장 앞에 보여요.
+   hair: wavy|bun|twin|pony|curly, dress: ball|sash|petal|train|fur|rainbow,
+   crown: crown|tiara|flowers|bow|earmuff, prop: wand|fan|bouquet|muff|none */
+function princessSVG(o) {
+  var cx = o.x || 300, s = '';
+  var P = function (d, cls) { return '<path class="' + (cls || 'region') + '" d="' + d + '"/>'; };
+  var C = function (x, y, r) { return '<circle class="region" cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; };
+
+  /* 뒤쪽 머리카락 */
+  if (o.hair === 'wavy') {
+    s += P('M' + (cx - 64) + ' 140 Q' + (cx - 72) + ' 68 ' + cx + ' 64 Q' + (cx + 72) + ' 68 ' + (cx + 64) + ' 140'
+      + ' Q' + (cx + 88) + ' 238 ' + (cx + 62) + ' 340 Q' + (cx + 40) + ' 308 ' + (cx + 48) + ' 236'
+      + ' L' + (cx - 48) + ' 236 Q' + (cx - 40) + ' 308 ' + (cx - 62) + ' 340 Q' + (cx - 88) + ' 238 ' + (cx - 64) + ' 140 Z');
+    s += P('M' + (cx - 70) + ' 190 Q' + (cx - 58) + ' 252 ' + (cx - 66) + ' 308', 'line thin');
+    s += P('M' + (cx + 70) + ' 190 Q' + (cx + 58) + ' 252 ' + (cx + 66) + ' 308', 'line thin');
+  } else if (o.hair === 'bun') {
+    s += C(cx, 64, 33) + C(cx, 64, 16);
+    s += P('M' + (cx - 62) + ' 150 Q' + (cx - 66) + ' 226 ' + (cx - 44) + ' 248 Q' + (cx - 34) + ' 200 ' + (cx - 40) + ' 156 Z');
+    s += P('M' + (cx + 62) + ' 150 Q' + (cx + 66) + ' 226 ' + (cx + 44) + ' 248 Q' + (cx + 34) + ' 200 ' + (cx + 40) + ' 156 Z');
+  } else if (o.hair === 'twin') {
+    s += P('M' + (cx - 64) + ' 138 Q' + (cx - 70) + ' 216 ' + (cx - 40) + ' 240 L' + (cx + 40) + ' 240'
+      + ' Q' + (cx + 70) + ' 216 ' + (cx + 64) + ' 138 Q' + (cx + 60) + ' 70 ' + cx + ' 68 Q' + (cx - 60) + ' 70 ' + (cx - 64) + ' 138 Z');
+    s += C(cx - 60, 84, 35) + C(cx - 60, 84, 17) + C(cx + 60, 84, 35) + C(cx + 60, 84, 17);
+  } else if (o.hair === 'pony') {
+    s += P('M' + (cx + 40) + ' 84 Q' + (cx + 104) + ' 110 ' + (cx + 100) + ' 216 Q' + (cx + 98) + ' 300 ' + (cx + 66) + ' 348'
+      + ' Q' + (cx + 52) + ' 282 ' + (cx + 58) + ' 206 Q' + (cx + 62) + ' 132 ' + (cx + 28) + ' 104 Z');
+    s += P('M' + (cx + 82) + ' 150 Q' + (cx + 84) + ' 240 ' + (cx + 70) + ' 316', 'line thin');
+    s += P('M' + (cx - 62) + ' 150 Q' + (cx - 64) + ' 218 ' + (cx - 44) + ' 240 Q' + (cx - 36) + ' 198 ' + (cx - 40) + ' 156 Z');
+  } else if (o.hair === 'curly') {
+    [[-56, 104], [-64, 146], [-54, 190], [-34, 220], [56, 104], [64, 146], [54, 190], [34, 220], [-30, 76], [30, 76]].forEach(function (p) {
+      s += C(cx + p[0], p[1], 27);
+    });
+  }
+
+  /* 치마 */
+  if (o.dress === 'ball') {
+    s += P('M' + (cx - 38) + ' 282 C' + (cx - 112) + ' 338 ' + (cx - 146) + ' 448 ' + (cx - 156) + ' 544'
+      + ' Q' + cx + ' 576 ' + (cx + 156) + ' 544 C' + (cx + 146) + ' 448 ' + (cx + 112) + ' 338 ' + (cx + 38) + ' 282'
+      + ' Q' + cx + ' 306 ' + (cx - 38) + ' 282 Z');
+    s += P('M' + (cx - 106) + ' 384 Q' + (cx - 72) + ' 420 ' + (cx - 36) + ' 390 Q' + cx + ' 420 ' + (cx + 36) + ' 390'
+      + ' Q' + (cx + 72) + ' 420 ' + (cx + 106) + ' 384 L' + (cx + 124) + ' 454 Q' + (cx + 84) + ' 488 ' + (cx + 42) + ' 458'
+      + ' Q' + cx + ' 488 ' + (cx - 42) + ' 458 Q' + (cx - 84) + ' 488 ' + (cx - 124) + ' 454 Z');
+    s += P('M' + (cx - 156) + ' 544 Q' + (cx - 104) + ' 518 ' + (cx - 52) + ' 544 Q' + cx + ' 518 ' + (cx + 52) + ' 544'
+      + ' Q' + (cx + 104) + ' 518 ' + (cx + 156) + ' 544 Q' + cx + ' 576 ' + (cx - 156) + ' 544 Z');
+  } else if (o.dress === 'sash') {
+    s += P('M' + (cx - 36) + ' 282 C' + (cx - 88) + ' 352 ' + (cx - 122) + ' 452 ' + (cx - 134) + ' 548'
+      + ' Q' + cx + ' 574 ' + (cx + 134) + ' 548 C' + (cx + 122) + ' 452 ' + (cx + 88) + ' 352 ' + (cx + 36) + ' 282'
+      + ' Q' + cx + ' 304 ' + (cx - 36) + ' 282 Z');
+    s += P('M' + (cx - 64) + ' 338 L' + (cx + 84) + ' 416 L' + (cx + 102) + ' 460 L' + (cx - 86) + ' 382 Z');
+    s += P('M' + (cx - 96) + ' 424 L' + (cx + 112) + ' 502 L' + (cx + 124) + ' 542 Q' + cx + ' 566 ' + (cx - 126) + ' 544 Z');
+    s += P('M' + (cx - 52) + ' 316 Q' + (cx - 66) + ' 420 ' + (cx - 74) + ' 520', 'line thin');
+  } else if (o.dress === 'petal') {
+    s += P('M' + (cx - 38) + ' 282 C' + (cx - 104) + ' 336 ' + (cx - 140) + ' 430 ' + (cx - 148) + ' 530'
+      + ' Q' + (cx - 98) + ' 502 ' + (cx - 50) + ' 532 Q' + cx + ' 502 ' + (cx + 50) + ' 532'
+      + ' Q' + (cx + 98) + ' 502 ' + (cx + 148) + ' 530 C' + (cx + 140) + ' 430 ' + (cx + 104) + ' 336 ' + (cx + 38) + ' 282'
+      + ' Q' + cx + ' 306 ' + (cx - 38) + ' 282 Z');
+    s += P('M' + (cx - 98) + ' 372 Q' + (cx - 74) + ' 406 ' + (cx - 50) + ' 376 Q' + (cx - 26) + ' 406 ' + cx + ' 376'
+      + ' Q' + (cx + 26) + ' 406 ' + (cx + 50) + ' 376 Q' + (cx + 74) + ' 406 ' + (cx + 98) + ' 372'
+      + ' L' + (cx + 114) + ' 436 Q' + (cx + 86) + ' 468 ' + (cx + 58) + ' 440 Q' + (cx + 30) + ' 468 ' + cx + ' 440'
+      + ' Q' + (cx - 30) + ' 468 ' + (cx - 58) + ' 440 Q' + (cx - 86) + ' 468 ' + (cx - 114) + ' 436 Z');
+  } else if (o.dress === 'train') {
+    s += P('M' + (cx - 38) + ' 282 C' + (cx - 100) + ' 340 ' + (cx - 130) + ' 448 ' + (cx - 136) + ' 544'
+      + ' Q' + (cx - 40) + ' 570 ' + (cx + 60) + ' 558 Q' + (cx + 150) + ' 566 ' + (cx + 196) + ' 552'
+      + ' Q' + (cx + 150) + ' 500 ' + (cx + 110) + ' 420 Q' + (cx + 74) + ' 340 ' + (cx + 38) + ' 282'
+      + ' Q' + cx + ' 306 ' + (cx - 38) + ' 282 Z');
+    s += P('M' + (cx - 38) + ' 288 Q' + (cx - 84) + ' 400 ' + (cx - 88) + ' 540 Q' + (cx - 30) + ' 556 ' + (cx + 30) + ' 548'
+      + ' Q' + (cx + 6) + ' 420 ' + (cx + 22) + ' 300 Q' + (cx - 8) + ' 312 ' + (cx - 38) + ' 288 Z');
+    s += P('M' + (cx + 66) + ' 470 Q' + (cx + 116) + ' 500 ' + (cx + 168) + ' 540', 'line thin');
+  } else if (o.dress === 'fur') {
+    s += P('M' + (cx - 38) + ' 282 C' + (cx - 106) + ' 340 ' + (cx - 142) + ' 446 ' + (cx - 150) + ' 542'
+      + ' Q' + cx + ' 572 ' + (cx + 150) + ' 542 C' + (cx + 142) + ' 446 ' + (cx + 106) + ' 340 ' + (cx + 38) + ' 282'
+      + ' Q' + cx + ' 306 ' + (cx - 38) + ' 282 Z');
+    s += P('M' + (cx - 34) + ' 300 Q' + (cx - 52) + ' 420 ' + (cx - 58) + ' 536 Q' + cx + ' 552 ' + (cx + 58) + ' 536'
+      + ' Q' + (cx + 52) + ' 420 ' + (cx + 34) + ' 300 Q' + cx + ' 316 ' + (cx - 34) + ' 300 Z');
+    [[-122, 528], [-84, 544], [-42, 552], [0, 554], [42, 552], [84, 544], [122, 528]].forEach(function (p) {
+      s += C(cx + p[0], p[1], 21);
+    });
+  } else if (o.dress === 'rainbow') {
+    s += P('M' + (cx - 38) + ' 282 C' + (cx - 108) + ' 340 ' + (cx - 144) + ' 448 ' + (cx - 152) + ' 544'
+      + ' Q' + cx + ' 574 ' + (cx + 152) + ' 544 C' + (cx + 144) + ' 448 ' + (cx + 108) + ' 340 ' + (cx + 38) + ' 282'
+      + ' Q' + cx + ' 306 ' + (cx - 38) + ' 282 Z');
+    [[66, 318, 92, 366], [92, 366, 116, 414], [116, 414, 134, 462], [134, 462, 148, 512]].forEach(function (b) {
+      s += P('M' + (cx - b[0]) + ' ' + b[1] + ' Q' + cx + ' ' + (b[1] + 30) + ' ' + (cx + b[0]) + ' ' + b[1]
+        + ' L' + (cx + b[2]) + ' ' + b[3] + ' Q' + cx + ' ' + (b[3] + 30) + ' ' + (cx - b[2]) + ' ' + b[3] + ' Z');
+    });
+    s += P('M' + (cx - 152) + ' 544 Q' + (cx - 100) + ' 516 ' + (cx - 50) + ' 544 Q' + cx + ' 516 ' + (cx + 50) + ' 544'
+      + ' Q' + (cx + 100) + ' 516 ' + (cx + 152) + ' 544 Q' + cx + ' 574 ' + (cx - 152) + ' 544 Z');
+  }
+
+  /* 치마 무늬 */
+  var spots = [[-80, 414], [80, 414], [0, 462], [-46, 508], [52, 510], [0, 352]];
+  if (o.pattern === 'heart') spots.forEach(function (p) { s += HEART(cx + p[0], p[1], 0.85); });
+  else if (o.pattern === 'gem') spots.forEach(function (p) { s += GEM(cx + p[0], p[1], 0.85); });
+  else if (o.pattern === 'flower') spots.forEach(function (p) { s += MINIFLOWER(cx + p[0], p[1], 0.8); });
+  else if (o.pattern === 'star') spots.forEach(function (p) { s += STAR(cx + p[0], p[1], 20); });
+  else if (o.pattern === 'snow') spots.forEach(function (p) { s += SNOWFLAKE(cx + p[0], p[1], 0.8); });
+
+  /* 구두 */
+  s += '<ellipse class="region" cx="' + (cx - 44) + '" cy="566" rx="32" ry="15"/>'
+    + '<ellipse class="region" cx="' + (cx + 44) + '" cy="566" rx="32" ry="15"/>'
+    + BOW(cx - 44, 556, 0.45) + BOW(cx + 44, 556, 0.45);
+
+  /* 팔 (소매·손) */
+  var raised = (o.prop === 'wand' || o.prop === 'fan');
+  var front = (o.prop === 'bouquet' || o.prop === 'muff');
+  if (front) {
+    s += P('M' + (cx - 46) + ' 240 Q' + (cx - 84) + ' 302 ' + (cx - 52) + ' 356 L' + (cx - 26) + ' 346 Q' + (cx - 44) + ' 298 ' + (cx - 24) + ' 258 Z');
+    s += P('M' + (cx + 46) + ' 240 Q' + (cx + 84) + ' 302 ' + (cx + 52) + ' 356 L' + (cx + 26) + ' 346 Q' + (cx + 44) + ' 298 ' + (cx + 24) + ' 258 Z');
+    s += C(cx - 40, 358, 16) + C(cx + 40, 358, 16);
+  } else {
+    s += P('M' + (cx - 46) + ' 240 Q' + (cx - 92) + ' 296 ' + (cx - 90) + ' 352 L' + (cx - 62) + ' 358 Q' + (cx - 60) + ' 304 ' + (cx - 24) + ' 258 Z');
+    s += C(cx - 78, 364, 16);
+    if (raised) {
+      s += P('M' + (cx + 46) + ' 240 Q' + (cx + 92) + ' 238 ' + (cx + 108) + ' 262 L' + (cx + 88) + ' 284 Q' + (cx + 62) + ' 272 ' + (cx + 24) + ' 258 Z');
+      s += C(cx + 104, 268, 16);
+    } else {
+      s += P('M' + (cx + 46) + ' 240 Q' + (cx + 92) + ' 296 ' + (cx + 90) + ' 352 L' + (cx + 62) + ' 358 Q' + (cx + 60) + ' 304 ' + (cx + 24) + ' 258 Z');
+      s += C(cx + 78, 364, 16);
+    }
+  }
+
+  /* 몸통·허리 */
+  s += '<rect class="region" x="' + (cx - 14) + '" y="192" width="28" height="38" rx="10"/>';
+  s += P('M' + (cx - 44) + ' 216 Q' + cx + ' 240 ' + (cx + 44) + ' 216 L' + (cx + 38) + ' 292 Q' + cx + ' 308 ' + (cx - 38) + ' 292 Z');
+  s += P('M' + (cx - 44) + ' 216 Q' + (cx - 22) + ' 238 ' + cx + ' 224 Q' + (cx + 22) + ' 238 ' + (cx + 44) + ' 216'
+    + ' L' + (cx + 42) + ' 242 Q' + (cx + 20) + ' 260 ' + cx + ' 248 Q' + (cx - 20) + ' 260 ' + (cx - 42) + ' 242 Z');
+  s += P('M' + (cx - 40) + ' 282 Q' + cx + ' 300 ' + (cx + 40) + ' 282 L' + (cx + 40) + ' 306 Q' + cx + ' 322 ' + (cx - 40) + ' 306 Z');
+  if (o.dress === 'sash') {
+    s += P('M' + (cx - 42) + ' 226 L' + (cx + 40) + ' 292 L' + (cx + 16) + ' 306 L' + (cx - 40) + ' 252 Z');
+  }
+  if (o.pattern === 'heart') s += HEART(cx, 272, 0.8);
+  else if (o.pattern === 'gem') s += GEM(cx, 272, 0.8);
+  else if (o.pattern === 'flower') s += MINIFLOWER(cx, 272, 0.75);
+  else if (o.pattern === 'star') s += STAR(cx, 272, 19);
+  else if (o.pattern === 'snow') s += SNOWFLAKE(cx, 272, 0.75);
+  else s += HEART(cx, 272, 0.8);
+  if (o.dress === 'ball' || o.dress === 'rainbow') s += BOW(cx, 300, 0.9);
+  if (o.dress === 'petal') s += BOW(cx - 44, 296, 0.7);
+
+  /* 소매 */
+  if (o.sleeve === 'puff') {
+    s += C(cx - 54, 236, 28) + C(cx + 54, 236, 28);
+    s += P('M' + (cx - 78) + ' 252 Q' + (cx - 54) + ' 266 ' + (cx - 30) + ' 252', 'line thin');
+    s += P('M' + (cx + 30) + ' 252 Q' + (cx + 54) + ' 266 ' + (cx + 78) + ' 252', 'line thin');
+  } else if (o.sleeve === 'glove') {
+    s += P('M' + (cx - 84) + ' 316 L' + (cx - 58) + ' 322 L' + (cx - 62) + ' 358 L' + (cx - 90) + ' 352 Z');
+    s += P('M' + (cx - 52) + ' 230 Q' + (cx - 66) + ' 262 ' + (cx - 58) + ' 288 L' + (cx - 34) + ' 280 Q' + (cx - 36) + ' 252 ' + (cx - 28) + ' 236 Z');
+    s += P('M' + (cx + 52) + ' 230 Q' + (cx + 66) + ' 262 ' + (cx + 58) + ' 288 L' + (cx + 34) + ' 280 Q' + (cx + 36) + ' 252 ' + (cx + 28) + ' 236 Z');
+  } else if (o.sleeve === 'capelet') {
+    s += P('M' + (cx - 76) + ' 252 Q' + (cx - 70) + ' 200 ' + cx + ' 196 Q' + (cx + 70) + ' 200 ' + (cx + 76) + ' 252'
+      + ' Q' + (cx + 50) + ' 232 ' + (cx + 26) + ' 254 Q' + cx + ' 234 ' + (cx - 26) + ' 254 Q' + (cx - 50) + ' 232 ' + (cx - 76) + ' 252 Z');
+    [[-58, 244], [-28, 254], [0, 248], [28, 254], [58, 244]].forEach(function (p) { s += C(cx + p[0], p[1], 15); });
+  } else {
+    s += P('M' + (cx - 52) + ' 230 Q' + (cx - 68) + ' 264 ' + (cx - 60) + ' 292 L' + (cx - 34) + ' 284 Q' + (cx - 36) + ' 254 ' + (cx - 28) + ' 236 Z');
+    s += P('M' + (cx + 52) + ' 230 Q' + (cx + 68) + ' 264 ' + (cx + 60) + ' 292 L' + (cx + 34) + ' 284 Q' + (cx + 36) + ' 254 ' + (cx + 28) + ' 236 Z');
+  }
+
+  /* 머리·얼굴 */
+  s += C(cx - 60, 150, 15) + C(cx + 60, 150, 15);
+  s += C(cx, 142, 61);
+  s += '<ellipse class="detail" cx="' + (cx - 23) + '" cy="150" rx="7" ry="12"/>'
+    + '<ellipse class="detail" cx="' + (cx + 23) + '" cy="150" rx="7" ry="12"/>'
+    + '<circle class="detail-white" cx="' + (cx - 20) + '" cy="145" r="3"/>'
+    + '<circle class="detail-white" cx="' + (cx + 26) + '" cy="145" r="3"/>';
+  s += P('M' + (cx - 32) + ' 140 l-11 -8M' + (cx + 32) + ' 140 l11 -8', 'line thin');
+  s += P('M' + (cx - 36) + ' 130 Q' + (cx - 23) + ' 122 ' + (cx - 10) + ' 129M' + (cx + 10) + ' 129 Q' + (cx + 23) + ' 122 ' + (cx + 36) + ' 130', 'line thin');
+  s += P('M' + cx + ' 158 q6 7 0 13', 'line thin');
+  s += P('M' + (cx - 13) + ' 180 Q' + cx + ' 194 ' + (cx + 13) + ' 180', 'line');
+  s += CHEEKS(cx - 40, cx + 40, 174, 13);
+
+  /* 앞머리 */
+  if (o.hair === 'wavy') {
+    s += P('M' + (cx - 61) + ' 146 Q' + (cx - 58) + ' 80 ' + cx + ' 80 Q' + (cx + 58) + ' 80 ' + (cx + 61) + ' 146'
+      + ' Q' + (cx + 34) + ' 104 ' + (cx - 6) + ' 116 Q' + (cx - 40) + ' 126 ' + (cx - 61) + ' 146 Z');
+  } else if (o.hair === 'pony') {
+    s += P('M' + (cx - 61) + ' 138 Q' + (cx - 56) + ' 80 ' + cx + ' 80 Q' + (cx + 56) + ' 80 ' + (cx + 61) + ' 138'
+      + ' Q' + (cx + 40) + ' 116 ' + (cx + 20) + ' 132 Q' + cx + ' 114 ' + (cx - 20) + ' 132 Q' + (cx - 40) + ' 116 ' + (cx - 61) + ' 138 Z');
+    s += C(cx + 46, 92, 13);
+  } else if (o.hair === 'curly') {
+    s += P('M' + (cx - 61) + ' 140 Q' + (cx - 54) + ' 82 ' + cx + ' 80 Q' + (cx + 54) + ' 82 ' + (cx + 61) + ' 140'
+      + ' Q' + (cx + 38) + ' 112 ' + (cx + 16) + ' 130 Q' + cx + ' 110 ' + (cx - 16) + ' 130 Q' + (cx - 38) + ' 112 ' + (cx - 61) + ' 140 Z');
+    [[-42, 102], [-14, 90], [14, 90], [42, 102]].forEach(function (p) { s += C(cx + p[0], p[1], 19); });
+  } else {
+    s += P('M' + (cx - 61) + ' 146 Q' + (cx - 58) + ' 80 ' + cx + ' 80 Q' + (cx + 58) + ' 80 ' + (cx + 61) + ' 146'
+      + ' Q' + (cx + 36) + ' 108 ' + (cx + 8) + ' 128 Q' + cx + ' 112 ' + (cx - 8) + ' 128 Q' + (cx - 36) + ' 108 ' + (cx - 61) + ' 146 Z');
+  }
+  s += P('M' + (cx - 26) + ' 208 Q' + cx + ' 230 ' + (cx + 26) + ' 208', 'line thin');
+  if (o.crown !== 'earmuff') s += C(cx - 62, 172, 8) + C(cx + 62, 172, 8);
+
+  /* 왕관·머리 장식 */
+  if (o.crown === 'crown') s += CROWN(cx, 62, 1);
+  else if (o.crown === 'tiara') s += TIARA(cx, 84, 1);
+  else if (o.crown === 'flowers') s += FLOWERCROWN(cx, 94, 1);
+  else if (o.crown === 'bow') s += BOW(cx + 44, 76, 1.05);
+  else if (o.crown === 'earmuff') {
+    s += P('M' + (cx - 62) + ' 142 Q' + (cx - 58) + ' 70 ' + cx + ' 66 Q' + (cx + 58) + ' 70 ' + (cx + 62) + ' 142'
+      + ' L' + (cx + 46) + ' 146 Q' + (cx + 42) + ' 88 ' + cx + ' 84 Q' + (cx - 42) + ' 88 ' + (cx - 46) + ' 146 Z');
+    s += C(cx - 62, 150, 25) + C(cx - 62, 150, 13) + C(cx + 62, 150, 25) + C(cx + 62, 150, 13);
+    s += SNOWFLAKE(cx, 66, 0.7);
+  }
+
+  /* 소품 */
+  if (o.prop === 'wand') {
+    s += P('M' + (cx + 100) + ' 272 L' + (cx + 152) + ' 182', 'line');
+    s += STAR(cx + 160, 166, 32);
+    s += SPARKLE(cx + 112, 150, 0.8) + SPARKLE(cx + 196, 214, 0.7) + SPARKLE(cx + 128, 222, 0.6);
+  } else if (o.prop === 'fan') {
+    s += P('M' + (cx + 104) + ' 268 L' + (cx + 30) + ' 216 Q' + (cx + 104) + ' 142 ' + (cx + 178) + ' 216 Z');
+    s += P('M' + (cx + 104) + ' 268 L' + (cx + 62) + ' 186M' + (cx + 104) + ' 268 L' + (cx + 104) + ' 168M' + (cx + 104) + ' 268 L' + (cx + 146) + ' 186', 'line thin');
+    s += HEART(cx + 70, 206, 0.65) + HEART(cx + 138, 206, 0.65) + GEM(cx + 104, 196, 0.65);
+    s += C(cx + 104, 268, 14);
+  } else if (o.prop === 'bouquet') {
+    s += '<ellipse class="region" cx="' + (cx - 48) + '" cy="348" rx="24" ry="13" transform="rotate(-34 ' + (cx - 48) + ' 348)"/>'
+      + '<ellipse class="region" cx="' + (cx + 48) + '" cy="348" rx="24" ry="13" transform="rotate(34 ' + (cx + 48) + ' 348)"/>';
+    s += P('M' + (cx - 36) + ' 368 L' + (cx + 36) + ' 368 L' + cx + ' 442 Z');
+    s += P('M' + (cx - 22) + ' 398 Q' + cx + ' 412 ' + (cx + 22) + ' 398', 'line thin');
+    s += MINIFLOWER(cx - 42, 344, 0.85) + MINIFLOWER(cx, 328, 0.95) + MINIFLOWER(cx + 42, 344, 0.85);
+    s += BOW(cx, 404, 0.75);
+  } else if (o.prop === 'muff') {
+    s += '<ellipse class="region" cx="' + cx + '" cy="366" rx="64" ry="42"/>';
+    [[-44, 350], [-15, 340], [15, 340], [44, 350], [-28, 388], [28, 388]].forEach(function (p) {
+      s += C(cx + p[0], p[1], 13);
+    });
+    s += SNOWFLAKE(cx, 366, 0.85);
+  }
+  return s;
+}
 
 var PICTURES = [
 { id:'tiger', cat:'tale', name:'호랑이', svg: SKY + SUN(14, 92, 0.95) + CLOUD(552, 84, 1.05) + BIRD(330, 78, 0.8)
@@ -863,6 +1159,169 @@ var PICTURES = [
   + '<path class="line thin" d="M46 560 h82M64 534 v60M87 536 v60M110 534 v60"/>'
   + '<path class="line" d="M50 532 Q87 488 124 532"/></g>'
   + GRASS(372, 594, 0.85) + GRASS(196, 596, 0.8) },
+{ id:'princess-pink', cat:'princess', name:'분홍 드레스 공주', svg: SKY + SUN(138, 66, 0.78) + CLOUD(452, 64, 0.82)
+  /* 성 (탑이 양옆에, 공주가 가장 앞) */
+  + '<rect class="region" x="-84" y="212" width="118" height="300" rx="10"/>'
+  + '<rect class="region" x="500" y="212" width="118" height="300" rx="10"/>'
+  + '<rect class="region" x="34" y="300" width="466" height="212"/>'
+  + '<path class="region" d="M-84 300 h466 v-34 h-38 v22 h-44 v-22 h-44 v22 h-44 v-22 h-44 v22 h-44 v-22 h-44 v22 h-44 v-22 h-44 v22 h-44 v-22 h-89 Z" transform="translate(118 0)"/>'
+  + '<polygon class="region" points="-102,218 -25,104 52,218"/>'
+  + '<polygon class="region" points="482,218 559,104 636,218"/>'
+  + '<path class="line" d="M-25 104 V58M559 104 V58"/>'
+  + '<polygon class="region" points="-25,58 22,72 -25,88"/>'
+  + '<polygon class="region" points="559,58 606,72 559,88"/>'
+  + ARCHWIN(-58, 252, 56, 92) + ARCHWIN(532, 252, 56, 92)
+  + ARCHWIN(-58, 392, 56, 84) + ARCHWIN(532, 392, 56, 84)
+  + ARCHWIN(66, 352, 54, 84) + ARCHWIN(414, 352, 54, 84)
+  + HEART(-25, 190, 0.9) + HEART(559, 190, 0.9)
+  + GROUND
+  + '<ellipse class="region" cx="52" cy="552" rx="42" ry="16"/><ellipse class="region" cx="548" cy="552" rx="42" ry="16"/>'
+  + '<ellipse class="region" cx="96" cy="584" rx="36" ry="13"/><ellipse class="region" cx="504" cy="584" rx="36" ry="13"/>'
+  + FLOWER(-56, 500, 0.85) + FLOWER(614, 500, 0.85) + BFLY(96, 196, 0.75) + BFLY(452, 168, 0.7)
+  + GRASS(140, 592, 0.85) + GRASS(452, 592, 0.85)
+  + princessSVG({ x: 300, hair: 'wavy', dress: 'ball', crown: 'crown', sleeve: 'puff', pattern: 'heart', prop: 'none' }) },
+{ id:'princess-blue', cat:'princess', name:'파란 드레스 공주', svg: SKY
+  /* 무도회 장 커튼·창문·기둥 */
+  + '<path class="region" d="M-100 0 H170 Q120 54 60 40 Q10 84 -30 52 Q-70 92 -100 60 Z"/>'
+  + '<path class="region" d="M700 0 H430 Q480 54 540 40 Q590 84 630 52 Q670 92 700 60 Z"/>'
+  + '<circle class="region" cx="36" cy="66" r="17"/><circle class="region" cx="564" cy="66" r="17"/>'
+  + ARCHWIN(-64, 128, 104, 240) + ARCHWIN(560, 128, 104, 240)
+  + STAR(-12, 196, 17) + STAR(612, 196, 17)
+  + '<rect class="region" x="66" y="120" width="40" height="330" rx="12"/>'
+  + '<rect class="region" x="494" y="120" width="40" height="330" rx="12"/>'
+  + '<rect class="region" x="54" y="96" width="64" height="30" rx="12"/>'
+  + '<rect class="region" x="482" y="96" width="64" height="30" rx="12"/>'
+  + '<path class="line thin" d="M86 140 V430M514 140 V430"/>'
+  /* 샹들리에 */
+  + '<path class="line" d="M196 0 V44M404 0 V44"/>'
+  + '<path class="region" d="M150 84 Q196 44 242 84 Q220 108 196 92 Q172 108 150 84 Z"/>'
+  + '<path class="region" d="M358 84 Q404 44 450 84 Q428 108 404 92 Q380 108 358 84 Z"/>'
+  + '<circle class="region" cx="164" cy="66" r="12"/><circle class="region" cx="196" cy="54" r="12"/><circle class="region" cx="228" cy="66" r="12"/>'
+  + '<circle class="region" cx="372" cy="66" r="12"/><circle class="region" cx="404" cy="54" r="12"/><circle class="region" cx="436" cy="66" r="12"/>'
+  + SPARKLE(120, 150, 0.8) + SPARKLE(480, 150, 0.8) + SPARKLE(196, 132, 0.65) + SPARKLE(404, 132, 0.65)
+  /* 계단·카펫 */
+  + '<rect class="region" x="86" y="438" width="428" height="34"/>'
+  + '<rect class="region" x="52" y="472" width="496" height="36"/>'
+  + '<rect class="region" x="16" y="508" width="568" height="38"/>'
+  + '<rect class="region" x="-24" y="546" width="648" height="54"/>'
+  + '<path class="region" d="M196 546 L404 546 L452 600 L148 600 Z"/>'
+  + '<path class="line" d="M86 438 Q40 470 8 540M514 438 Q560 470 592 540"/>'
+  + '<path class="line thin" d="M62 462 V508M36 492 V546M538 462 V508M564 492 V546"/>'
+  + '<circle class="region" cx="86" cy="428" r="19"/><circle class="region" cx="514" cy="428" r="19"/>'
+  + '<rect class="region" x="72" y="438" width="28" height="72" rx="10"/>'
+  + '<rect class="region" x="500" y="438" width="28" height="72" rx="10"/>'
+  + princessSVG({ x: 300, hair: 'bun', dress: 'sash', crown: 'tiara', sleeve: 'glove', pattern: 'gem', prop: 'fan' }) },
+{ id:'princess-yellow', cat:'princess', name:'노란 드레스 공주', svg: SKY + SUN(588, 86, 0.9) + CLOUD(40, 80, 0.95) + BIRD(300, 58, 0.7)
+  + HILLS + FENCE(398)
+  + TREE(-30, 520, 0.85)
+  /* 꽃 아치 */
+  + '<rect class="region" x="96" y="238" width="26" height="286" rx="12"/>'
+  + '<rect class="region" x="478" y="238" width="26" height="286" rx="12"/>'
+  + '<path class="region" d="M96 262 Q104 118 300 104 Q496 118 504 262 L472 262 Q464 148 300 136 Q136 148 128 262 Z"/>'
+  + MINIFLOWER(126, 206, 1) + MINIFLOWER(168, 146, 1) + MINIFLOWER(238, 118, 1)
+  + MINIFLOWER(362, 118, 1) + MINIFLOWER(432, 146, 1) + MINIFLOWER(474, 206, 1)
+  + '<ellipse class="region" cx="110" cy="282" rx="26" ry="13" transform="rotate(38 110 282)"/>'
+  + '<ellipse class="region" cx="490" cy="282" rx="26" ry="13" transform="rotate(-38 490 282)"/>'
+  /* 덤불·꽃밭 */
+  + '<path class="region" d="M-84 560 Q-92 492 -36 484 Q-24 446 24 460 Q58 432 88 466 Q120 484 104 528 Q114 564 72 568 L-44 568 Q-80 568 -84 560 Z"/>'
+  + '<path class="region" d="M500 560 Q492 492 548 484 Q560 446 608 460 Q642 432 672 466 Q704 484 688 528 Q698 564 656 568 L540 568 Q504 568 500 560 Z"/>'
+  + MINIFLOWER(-28, 500, 0.9) + MINIFLOWER(48, 522, 0.9) + MINIFLOWER(556, 522, 0.9) + MINIFLOWER(632, 500, 0.9)
+  + FLOWER(150, 522, 0.85) + FLOWER(452, 522, 0.85)
+  + BFLY(150, 300, 0.8) + BFLY(458, 316, 0.75)
+  /* 물뿌리개 */
+  + '<g transform="translate(548 512)"><path class="region" d="M-34 66 L-26 6 L34 6 L42 66 Z"/>'
+  + '<path class="region" d="M-26 22 L-72 -12 L-58 -26 L-14 2 Z"/>'
+  + '<circle class="region" cx="-68" cy="-22" r="15"/>'
+  + '<path class="line" d="M34 14 Q66 30 48 58"/></g>'
+  + GRASS(196, 594, 0.85) + GRASS(404, 594, 0.85)
+  + princessSVG({ x: 300, hair: 'twin', dress: 'petal', crown: 'flowers', sleeve: 'puff', pattern: 'flower', prop: 'bouquet' }) },
+{ id:'princess-purple', cat:'princess', name:'보라 드레스 공주', svg: SKY + MOON(-16, 96, 0.95)
+  + STAR(150, 66, 19) + STAR(300, 110, 15) + STAR(560, 60, 20) + STAR(640, 150, 15)
+  + CLOUD(452, 96, 0.8)
+  + '<path class="region" d="M-200 470 Q-40 428 120 454 Q280 420 420 450 Q580 474 800 452 L800 600 L-200 600 Z"/>'
+  /* 먼 성 */
+  + '<g transform="translate(-64 196) scale(0.62)"><rect class="region" x="0" y="120" width="90" height="220"/>'
+  + '<rect class="region" x="150" y="120" width="90" height="220"/>'
+  + '<rect class="region" x="66" y="196" width="108" height="144"/>'
+  + '<polygon class="region" points="-14,126 45,34 104,126"/>'
+  + '<polygon class="region" points="136,126 195,34 254,126"/>'
+  + ARCHWIN(22, 168, 46, 76) + ARCHWIN(172, 168, 46, 76)
+  + '<path class="region" d="M96 340 V272 A24 24 0 0 1 144 272 V340 Z"/></g>'
+  + PINE(96, 532, 0.72)
+  /* 마차 */
+  + '<path class="region" d="M408 438 Q396 300 470 258 Q540 224 606 258 Q662 292 652 438 Q530 466 408 438 Z"/>'
+  + '<path class="region" d="M396 268 Q530 196 664 268 Q596 238 530 240 Q464 238 396 268 Z"/>'
+  + CROWN(530, 216, 0.85)
+  + ARCHWIN(478, 282, 104, 128)
+  + '<path class="region" d="M478 410 V314 A52 52 0 0 1 582 314 V410 Z"/>'
+  + '<path class="line thin" d="M530 262 V410M478 348 H582"/>'
+  + HEART(530, 442, 0.85)
+  + '<path class="line thin" d="M430 300 Q420 372 436 430M630 300 Q640 372 624 430"/>'
+  + '<rect class="region" x="500" y="452" width="60" height="22" rx="10"/>'
+  /* 마차 등불 */
+  + '<path class="line" d="M648 320 Q672 330 670 356"/>'
+  + '<rect class="region" x="648" y="356" width="44" height="56" rx="12"/>'
+  + '<circle class="region" cx="670" cy="384" r="14"/>'
+  + '<polygon class="region" points="640,358 670,330 700,358"/>'
+  /* 바퀴 */
+  + '<circle class="region" cx="462" cy="508" r="56"/><circle class="region" cx="462" cy="508" r="17"/>'
+  + '<path class="line thin" d="M462 452 V564M406 508 H518M423 469 L501 547M501 469 L423 547"/>'
+  + '<circle class="region" cx="604" cy="508" r="56"/><circle class="region" cx="604" cy="508" r="17"/>'
+  + '<path class="line thin" d="M604 452 V564M548 508 H660M565 469 L643 547M643 469 L565 547"/>'
+  + '<path class="region" d="M-200 566 Q200 532 800 566 L800 600 L-200 600 Z"/>'
+  + FLOWER(-52, 536, 0.8) + GRASS(150, 594, 0.85) + SPARKLE(356, 250, 0.8)
+  + princessSVG({ x: 232, hair: 'pony', dress: 'train', crown: 'tiara', sleeve: 'fitted', pattern: 'star', prop: 'wand' }) },
+{ id:'princess-white', cat:'princess', name:'하얀 드레스 공주', svg: SKY + MOON(492, 80, 0.8)
+  + STAR(40, 64, 18) + STAR(196, 110, 14)
+  /* 겨울 궁전 */
+  + '<rect class="region" x="-80" y="226" width="112" height="286" rx="10"/>'
+  + '<rect class="region" x="506" y="226" width="112" height="286" rx="10"/>'
+  + '<rect class="region" x="32" y="318" width="474" height="194"/>'
+  + '<polygon class="region" points="-98,232 -24,118 50,232"/>'
+  + '<polygon class="region" points="488,232 562,118 636,232"/>'
+  + '<path class="region" d="M-98 232 Q-62 204 -24 226 Q14 204 50 232 Q-24 252 -98 232 Z"/>'
+  + '<path class="region" d="M488 232 Q524 204 562 226 Q600 204 636 232 Q562 252 488 232 Z"/>'
+  + '<circle class="region" cx="-24" cy="108" r="17"/><circle class="region" cx="562" cy="108" r="17"/>'
+  + ARCHWIN(-54, 268, 58, 96) + ARCHWIN(534, 268, 58, 96)
+  + ARCHWIN(-54, 402, 58, 82) + ARCHWIN(534, 402, 58, 82)
+  + ARCHWIN(72, 364, 54, 86) + ARCHWIN(412, 364, 54, 86)
+  + SNOWFLAKE(-24, 196, 0.9) + SNOWFLAKE(562, 196, 0.9)
+  /* 눈 덮인 소나무 */
+  + PINE(96, 548, 0.78) + PINE(452, 548, 0.78)
+  + '<path class="region" d="M34 452 Q96 424 158 452 Q96 472 34 452 Z"/>'
+  + '<path class="region" d="M390 452 Q452 424 514 452 Q452 472 390 452 Z"/>'
+  /* 눈밭 */
+  + '<path class="region" d="M-200 522 Q-40 486 140 514 Q320 484 500 514 Q660 536 800 516 L800 600 L-200 600 Z"/>'
+  + '<path class="line thin" d="M-40 562 Q30 546 100 562M500 566 Q570 550 640 566"/>'
+  /* 눈사람 */
+  + '<g transform="translate(596 0)"><circle class="region" cx="0" cy="540" r="46"/>'
+  + '<circle class="region" cx="0" cy="462" r="34"/>'
+  + '<rect class="region" x="-34" y="418" width="68" height="16" rx="8"/>'
+  + '<rect class="region" x="-24" y="372" width="48" height="50" rx="8"/>'
+  + '<circle class="detail" cx="-11" cy="456" r="5"/><circle class="detail" cx="11" cy="456" r="5"/>'
+  + '<polygon class="region" points="0,464 34,472 0,480"/>'
+  + '<path class="line thin" d="M-12 486 Q0 494 12 486"/>'
+  + '<path class="region" d="M-30 496 Q0 512 30 496 L26 522 Q0 534 -26 522 Z"/>'
+  + '<circle class="region" cx="0" cy="548" r="8"/><circle class="region" cx="0" cy="570" r="8"/>'
+  + '<path class="line" d="M-30 532 L-72 500M-56 512 l-6 -18M30 532 L70 504"/></g>'
+  + SNOWFLAKE(124, 152, 0.95) + SNOWFLAKE(160, 238, 0.8) + SNOWFLAKE(452, 196, 0.85)
+  + SNOWFLAKE(640, 252, 0.9) + SNOWFLAKE(120, 340, 0.7) + SNOWFLAKE(492, 330, 0.7)
+  + princessSVG({ x: 300, hair: 'bun', dress: 'fur', crown: 'earmuff', sleeve: 'capelet', pattern: 'snow', prop: 'muff' }) },
+{ id:'princess-rainbow', cat:'princess', name:'무지개 드레스 공주', svg: SKY + SUN(-14, 84, 0.88) + CLOUD(586, 78, 0.9)
+  + BIRD(168, 66, 0.7) + BIRD(448, 92, 0.65)
+  /* 무지개 */
+  + '<path class="region" d="M18 392 A282 282 0 0 1 582 392 L540 392 A240 240 0 0 0 60 392 Z"/>'
+  + '<path class="region" d="M60 392 A240 240 0 0 1 540 392 L498 392 A198 198 0 0 0 102 392 Z"/>'
+  + '<path class="region" d="M102 392 A198 198 0 0 1 498 392 L456 392 A156 156 0 0 0 144 392 Z"/>'
+  + '<path class="region" d="M144 392 A156 156 0 0 1 456 392 L414 392 A114 114 0 0 0 186 392 Z"/>'
+  + STAR(96, 210, 18) + STAR(504, 210, 18) + STAR(168, 128, 15)
+  + SPARKLE(64, 300, 0.85) + SPARKLE(540, 300, 0.85)
+  + HILLS
+  + CLOUD(28, 408, 1.05) + CLOUD(572, 408, 1.05)
+  + FLOWER(-48, 532, 0.9) + FLOWER(614, 532, 0.9) + FLOWER(112, 552, 0.75) + FLOWER(492, 552, 0.75)
+  + BFLY(116, 330, 0.75) + BFLY(496, 344, 0.7)
+  + GRASS(176, 594, 0.85) + GRASS(420, 594, 0.85)
+  + princessSVG({ x: 300, hair: 'curly', dress: 'rainbow', crown: 'bow', sleeve: 'puff', pattern: 'star', prop: 'wand' }) },
 { id:'cat', cat:'animal', name:'고양이', svg: SKY + SUN(14, 90, 0.92) + CLOUD(550, 84, 1.02) + BIRD(306, 72, 0.75)
   + HILLS + FENCE(384)
   /* 덤불 */
@@ -1445,8 +1904,8 @@ function renderGrid(cat) {
       + '<span class="thumb"><svg class="art" viewBox="0 0 800 600" aria-hidden="true">' + artSVG(p) + '</svg>'
       + thumbLayers + '</span>'
       + '<span class="name">' + p.name + '</span>'
-      + '<span class="badges"><span class="badge' + (p.cat === 'animal' ? ' animal' : '') + '">'
-      + (p.cat === 'animal' ? '동물' : '동화') + '</span>' + status + '</span>';
+      + '<span class="badges"><span class="badge' + (p.cat === 'animal' ? ' animal' : p.cat === 'princess' ? ' princess' : '') + '">'
+      + (p.cat === 'animal' ? '동물' : p.cat === 'princess' ? '공주' : '동화') + '</span>' + status + '</span>';
     if (isStarted && prog.fills) {
       var baseSvg = btn.querySelector('.thumb > svg');
       if (baseSvg) {
