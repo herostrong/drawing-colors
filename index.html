@@ -1,0 +1,2038 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>색칠놀이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: #2e2a26;
+    overflow: hidden;
+    height: 100dvh;
+    background: #dff2ff;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  button:focus-visible { outline: 4px solid #ffb703; outline-offset: 2px; }
+  .jua { font-family: "Jua", "Gowun Dodum", sans-serif; font-weight: 400; }
+
+  /* ---------- 그림 고르기 화면 ---------- */
+  #home {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      radial-gradient(circle 90px at 8% 6%, rgba(255,214,64,.55) 98%, transparent),
+      radial-gradient(circle 60px at 92% 12%, rgba(255,255,255,.9) 98%, transparent),
+      radial-gradient(circle 44px at 84% 8%, rgba(255,255,255,.9) 98%, transparent),
+      linear-gradient(180deg, #bfe6ff 0%, #e8f7ff 46%, #fff7e0 100%);
+  }
+  .home-inner { max-width: 1120px; margin: 0 auto; padding: 26px 18px 44px; }
+  .home-head { text-align: center; margin-bottom: 18px; }
+  .home-head h1 {
+    font-family: "Jua", sans-serif; font-weight: 400;
+    font-size: clamp(38px, 7vw, 58px); margin: 0; letter-spacing: .01em; color: #274156;
+  }
+  .home-head h1 .c1 { color: #ef476f; } .home-head h1 .c2 { color: #f78c2b; }
+  .home-head h1 .c3 { color: #06a77d; } .home-head h1 .c4 { color: #118ab2; }
+  .home-head p { margin: 6px 0 0; font-size: clamp(16px, 2.6vw, 20px); color: #4a6076; }
+  .tabs { display: flex; gap: 10px; justify-content: center; margin: 20px 0 22px; flex-wrap: wrap; }
+  .tab {
+    min-height: 56px; padding: 0 30px; border-radius: 999px;
+    font-family: "Jua", sans-serif; font-size: 21px;
+    background: #ffffff; color: #4a6076;
+    box-shadow: 0 3px 0 rgba(39,65,86,.18);
+    border: 3px solid transparent;
+  }
+  .tab[aria-pressed="true"] { background: #274156; color: #fff; border-color: #274156; }
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  }
+  .card {
+    background: #fff; border-radius: 26px; padding: 12px 9px 14px;
+    box-shadow: 0 5px 0 rgba(39,65,86,.14);
+    border: 3px solid transparent;
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    transition: transform .15s ease;
+    text-align: center; position: relative;
+  }
+  .card:hover { transform: translateY(-3px); }
+  .card:active { transform: translateY(1px); }
+  /* 칠하다 만 그림은 분홍 테두리, 완성한 그림은 노란 테두리로 한눈에 보여요 */
+  .card.is-started { border-color: #ff9ebb; }
+  .card.is-done { border-color: #ffd60a; }
+  .card .thumb {
+    position: relative; display: block;
+    border-radius: 18px; overflow: hidden; background: #fff; border: 2px solid #eef3f7; line-height: 0;
+  }
+  .card .thumb svg { width: 100%; height: auto; display: block; }
+  .card .thumb .thumb-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .card .thumb svg.lines-only .region { fill: none; }
+  .card .name { font-family: "Jua", sans-serif; font-size: 21px; color: #274156; line-height: 1.15; }
+  .card .badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .card .badge {
+    font-size: 13px; padding: 2px 12px; border-radius: 999px;
+    background: #e3f2fd; color: #1565a8;
+  }
+  .card .badge.animal { background: #e6f6ec; color: #177245; }
+  .card .badge.status { font-family: "Jua", sans-serif; font-size: 14px; padding: 3px 13px; }
+  .card .badge.status.doing { background: #ffe3ec; color: #c2255c; }
+  .card .badge.status.done { background: #fff3bf; color: #8a6400; }
+  .card .done-star {
+    position: absolute; top: 8px; right: 10px; z-index: 2;
+    width: 40px; height: 40px; display: grid; place-items: center;
+    background: #ffd60a; color: #8a6400; font-size: 22px;
+    clip-path: polygon(50% 0%, 62% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%);
+  }
+
+  /* ---------- 선화 공통 ---------- */
+  .art .region { fill: #ffffff; stroke: #33302e; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+  .art .line { fill: none; stroke: #33302e; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+  .art .thin { stroke-width: 5; }
+  .art .detail { fill: #33302e; stroke: none; }
+  .art .detail-white { fill: #ffffff; stroke: none; }
+  .art .no-stroke { stroke: none; }
+
+  /* ---------- 색칠 화면 ---------- */
+  #paint { height: 100%; display: flex; flex-direction: column; background: linear-gradient(180deg, #cdeeff, #eef9ff 55%, #fff6dd); }
+  #paint[hidden], #home[hidden] { display: none; }
+  .paint-head {
+    flex: none; display: flex; align-items: center; gap: 12px;
+    padding: 8px 14px 4px; min-height: 60px;
+  }
+  .back-btn {
+    min-height: 52px; padding: 0 20px; border-radius: 999px; flex: none;
+    background: #fff; font-family: "Jua", sans-serif; font-size: 19px; color: #274156;
+    box-shadow: 0 3px 0 rgba(39,65,86,.2);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .paint-title {
+    flex: 1; min-width: 0; text-align: center;
+    font-family: "Jua", sans-serif; font-size: clamp(24px, 4.5vw, 34px); color: #274156;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .paint-title .hint { display: block; font-family: "Gowun Dodum", sans-serif; font-size: 14px; color: #5b748c; }
+  .done-btn {
+    min-height: 52px; padding: 0 24px; border-radius: 999px; flex: none;
+    background: #ffd60a; color: #6b4e00;
+    font-family: "Jua", sans-serif; font-size: 21px;
+    box-shadow: 0 4px 0 #d9a400;
+  }
+  .done-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #d9a400; }
+
+  .workspace { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 2px 12px 12px; }
+  .stage-wrap { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+  .stage {
+    position: relative;
+    /* 남은 공간 안에 정확히 들어가게: 위/아래 버튼 영역을 절대 덮지 않음 */
+    width: min(calc(100cqw - 4px), calc((100cqh - 10px) * 4 / 3));
+    height: min(calc((100cqw - 4px) * 3 / 4), calc(100cqh - 10px));
+    max-width: 100%; max-height: 100%;
+    aspect-ratio: 4 / 3;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 8px 0 rgba(39,65,86,.15), 0 18px 40px rgba(39,65,86,.18);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+  }
+  .stage svg, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage .layer-top { pointer-events: none; }
+  .stage canvas { touch-action: none; }
+  .brush-cursor {
+    position: absolute; border-radius: 50%; pointer-events: none; z-index: 5;
+    border: 3px solid rgba(46,42,38,.75);
+    box-shadow: 0 0 0 2px rgba(255,255,255,.8) inset;
+    transform: translate(-50%, -50%); display: none;
+  }
+  .sticker {
+    position: absolute; top: 14px; right: 14px; z-index: 6;
+    width: 118px; height: 118px; display: none; place-items: center; text-align: center;
+    background: #ffd60a; color: #7a5800;
+    font-family: "Jua", sans-serif; font-size: 19px; line-height: 1.2;
+    clip-path: polygon(50% 0%, 59% 12%, 74% 5%, 78% 20%, 93% 18%, 91% 34%, 100% 43%, 91% 53%, 97% 67%, 84% 72%, 84% 88%, 69% 85%, 60% 98%, 50% 87%, 39% 98%, 31% 85%, 16% 88%, 16% 72%, 3% 67%, 9% 53%, 0% 43%, 9% 34%, 7% 18%, 22% 20%, 26% 5%, 41% 12%);
+    transform: rotate(10deg);
+    padding: 18px;
+  }
+  .sticker.show { display: grid; animation: sticker-pop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes sticker-pop { from { transform: rotate(10deg) scale(0); } to { transform: rotate(10deg) scale(1); } }
+  .confetti { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+  .confetti span {
+    position: absolute; top: -24px; width: 12px; height: 18px; border-radius: 3px;
+    animation: confetti-fall var(--dur, 1.8s) ease-in var(--delay, 0s) forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110cqh) translateY(720px) rotate(680deg); opacity: .9; }
+  }
+
+  /* ---------- 도구 레일 ---------- */
+  .rail {
+    flex: none; width: min(368px, 40vw);
+    background: rgba(255,255,255,.92); border-radius: 26px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 6px 0 rgba(39,65,86,.12);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .rail .group-label {
+    font-family: "Jua", sans-serif; font-size: 16px; color: #5b748c; margin: 0 0 6px 2px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sel-chip { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(46,42,38,.35); background: var(--sel, #ef476f); }
+  .tools-row { display: flex; flex-direction: column; gap: 10px; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mode-btn {
+    min-height: 56px; border-radius: 18px; background: #eef4f9; color: #39536b;
+    font-family: "Jua", sans-serif; font-size: 17px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 3px solid transparent; padding: 4px 2px;
+  }
+  .mode-btn .ico { font-size: 24px; line-height: 1; }
+  .mode-btn[aria-pressed="true"] { background: #274156; color: #fff; border-color: #274156; }
+  .sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .size-btn {
+    min-height: 56px; border-radius: 18px; background: #eef4f9;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 3px solid transparent; padding: 4px 2px;
+    font-size: 13px; color: #39536b;
+  }
+  .size-btn .dot { border-radius: 50%; background: var(--sel, #ef476f); display: block; flex: none; }
+  .size-btn[aria-pressed="true"] { border-color: #274156; background: #fff; box-shadow: 0 0 0 2px #274156 inset; }
+  .colors { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .swatch {
+    width: 64px; height: 64px; flex: none; border-radius: 50%;
+    border: 3px solid rgba(46,42,38,.14);
+    position: relative; padding: 0;
+    transition: transform .1s ease;
+  }
+  .swatch:active { transform: scale(.92); }
+  .swatch[aria-pressed="true"] {
+    border: 4px solid #2e2a26;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 7px #2e2a26;
+    transform: scale(1.05);
+    z-index: 1;
+  }
+  .swatch[aria-pressed="true"]::after {
+    content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
+    color: #fff; font-size: 26px; font-weight: 700;
+    text-shadow: 0 1px 3px rgba(0,0,0,.55);
+  }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; }
+  .action-btn {
+    min-height: 54px; border-radius: 18px; background: #fff4d6; color: #6b4e00;
+    font-family: "Jua", sans-serif; font-size: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    box-shadow: 0 3px 0 rgba(217,164,0,.5); padding: 4px 2px;
+  }
+  .action-btn .ico { font-size: 22px; line-height: 1; }
+  .action-btn:disabled { opacity: .38; box-shadow: none; }
+  .action-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(217,164,0,.5); }
+
+  /* ---------- 확인 모달 / 토스트 ---------- */
+  .modal-back {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    background: rgba(39,65,86,.45); place-items: center; padding: 20px;
+  }
+  .modal-back.show { display: grid; }
+  .modal {
+    background: #fff; border-radius: 28px; padding: 28px 26px; max-width: 400px; width: 100%;
+    text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  }
+  .modal h2 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 27px; margin: 0 0 8px; color: #274156; }
+  .modal p { margin: 0 0 22px; font-size: 17px; color: #5b748c; }
+  .modal .row { display: flex; gap: 12px; }
+  .modal .row button { flex: 1; min-height: 58px; border-radius: 999px; font-family: "Jua", sans-serif; font-size: 19px; }
+  .modal .cancel { background: #eef4f9; color: #39536b; }
+  .modal .confirm { background: #ef476f; color: #fff; box-shadow: 0 4px 0 #c22b4f; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translate(-50%, 20px); z-index: 60;
+    background: #274156; color: #fff; font-family: "Jua", sans-serif; font-size: 19px;
+    padding: 14px 28px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    box-shadow: 0 10px 26px rgba(39,65,86,.35); white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 세로 화면: 팔레트를 아래로 ---------- */
+  @media (orientation: portrait) {
+    .workspace { flex-direction: column; gap: 8px; padding: 2px 10px 10px; }
+    .rail { width: 100%; padding: 10px 12px; gap: 8px; overflow: visible; }
+    .rail .group-label { display: none; }
+    .tools-row { flex-direction: row; gap: 8px; }
+    .tools-row .group { flex: 1; min-width: 0; }
+    .tools-row .group.sizes-group { flex: 1.25; }
+    .mode-btn { min-height: 52px; font-size: 15px; }
+    .mode-btn .ico { font-size: 21px; }
+    .size-btn { min-height: 52px; }
+    .colors { gap: 12px; }
+    .swatch { width: 64px; height: 64px; }
+    .action-btn { min-height: 52px; }
+    .paint-head { min-height: 60px; }
+    .back-btn, .done-btn { min-height: 52px; padding: 0 16px; font-size: 18px; }
+  }
+  /* 세로 + 좁은 화면(휴대폰): 버튼·색을 조금 줄여 그림을 키우고 겹침 방지 */
+  @media (orientation: portrait) and (max-width: 600px) {
+    .paint-title { font-size: 22px; }
+    .paint-title .hint { display: none; }
+    .paint-head { min-height: 56px; padding: 8px 8px 4px; gap: 8px; }
+    .back-btn, .done-btn { min-height: 48px; padding: 0 14px; font-size: 17px; }
+    .workspace { padding: 2px 6px 8px; gap: 6px; }
+    .rail { padding: 8px 6px; gap: 6px; }
+    .tools-row { flex-direction: column; gap: 6px; }
+    .mode-btn { flex-direction: row; gap: 6px; min-height: 54px; font-size: 16px; }
+    .mode-btn .ico { font-size: 20px; }
+    .size-btn { flex-direction: row; gap: 6px; min-height: 54px; font-size: 14px; white-space: nowrap; }
+    .colors { gap: 8px; }
+    .swatch { width: min(56px, calc((100vw - 64px) / 6)); height: min(56px, calc((100vw - 64px) / 6)); }
+    .swatch[aria-pressed="true"]::after { font-size: 22px; }
+    .action-btn { min-height: 54px; flex-direction: row; gap: 5px; font-size: 15px; }
+    .action-btn .ico { font-size: 19px; }
+  }
+  /* 세로 + 짧은 화면: 도구 높이를 더 줄여 그림 공간 확보 */
+  @media (orientation: portrait) and (max-height: 720px) {
+    .paint-head { min-height: 52px; padding-top: 6px; }
+    .back-btn, .done-btn { min-height: 44px; }
+    .mode-btn, .size-btn { min-height: 48px; }
+    .colors { gap: 6px; }
+    .swatch { width: min(50px, calc((100vw - 58px) / 6)); height: min(50px, calc((100vw - 58px) / 6)); }
+    .action-btn { min-height: 48px; }
+  }
+  @media (orientation: landscape) and (max-height: 880px) {
+    .rail { width: min(344px, 42vw); }
+    .colors { gap: 10px; }
+    .swatch { width: 58px; height: 58px; }
+  }
+  /* 가로 + 낮은 화면(휴대폰 가로) */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .paint-head { min-height: 54px; padding-top: 6px; }
+    .back-btn, .done-btn { min-height: 46px; font-size: 17px; padding: 0 16px; }
+    .paint-title { font-size: 24px; }
+    .paint-title .hint { display: none; }
+    .workspace { padding-bottom: 8px; }
+    .rail { width: min(400px, 52vw); padding: 8px; gap: 6px; }
+    .rail .group-label { display: none; }
+    .tools-row { flex-direction: row; gap: 8px; }
+    .tools-row .group { flex: 1; min-width: 0; }
+    .tools-row .group.sizes-group { flex: 1.3; }
+    .mode-btn { min-height: 48px; font-size: 14px; }
+    .mode-btn .ico { font-size: 19px; }
+    .size-btn { min-height: 48px; font-size: 12px; }
+    .colors { gap: 8px; }
+    .swatch { width: 52px; height: 52px; }
+    .action-btn { min-height: 48px; flex-direction: row; gap: 5px; font-size: 15px; }
+    .action-btn .ico { font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .confetti span { animation-duration: .01s; }
+    .sticker.show { animation: none; }
+    .card, .swatch { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<section id="home" aria-label="그림 고르기">
+  <div class="home-inner">
+    <div class="home-head">
+      <h1><span class="c1">색</span><span class="c2">칠</span><span class="c3">놀</span><span class="c4">이</span></h1>
+      <p>어떤 그림을 칠해 볼까요? 마음에 드는 그림을 톡 눌러 보세요.<br>칠하다 만 그림은 그대로 이어서 칠할 수 있어요.</p>
+    </div>
+    <div class="tabs" role="group" aria-label="그림 종류">
+      <button class="tab" data-cat="all" aria-pressed="true">모두</button>
+      <button class="tab" data-cat="tale" aria-pressed="false">동화</button>
+      <button class="tab" data-cat="animal" aria-pressed="false">동물</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="paint" hidden aria-label="색칠하기">
+  <div class="paint-head">
+    <button class="back-btn" id="backBtn" aria-label="그림 목록으로 돌아가기">← 그림 목록</button>
+    <div class="paint-title"><span id="paintName">그림</span><span class="hint" id="hint">손가락으로 슥슥 칠해 보세요</span></div>
+    <button class="done-btn" id="doneBtn">완성! ★</button>
+  </div>
+  <div class="workspace">
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <svg class="art layer-bottom" id="svgBottom" viewBox="0 0 800 600" aria-hidden="true"></svg>
+        <canvas id="paintCanvas" width="1200" height="900"></canvas>
+        <svg class="art layer-top" id="svgTop" viewBox="0 0 800 600" aria-hidden="true"></svg>
+        <div class="brush-cursor" id="brushCursor"></div>
+        <div class="sticker" id="sticker">참<br>잘했어요!</div>
+        <div class="confetti" id="confetti"></div>
+      </div>
+    </div>
+    <aside class="rail" aria-label="색칠 도구">
+      <div class="tools-row">
+        <div class="group">
+          <p class="group-label">칠하는 방법</p>
+          <div class="modes" role="group" aria-label="칠하는 방법">
+            <button class="mode-btn" data-mode="brush" aria-pressed="true"><span class="ico" aria-hidden="true">🖌️</span>붓</button>
+            <button class="mode-btn" data-mode="fill" aria-pressed="false"><span class="ico" aria-hidden="true">🪣</span>채우기</button>
+            <button class="mode-btn" data-mode="eraser" aria-pressed="false"><span class="ico" aria-hidden="true">🧽</span>지우개</button>
+          </div>
+        </div>
+        <div class="group sizes-group">
+          <p class="group-label">붓 크기</p>
+          <div class="sizes" role="group" aria-label="붓 크기" id="sizes"></div>
+        </div>
+      </div>
+      <div class="group">
+        <p class="group-label"><span class="sel-chip" id="selChip" aria-hidden="true"></span><span id="selName">분홍색</span> 골랐어요</p>
+        <div class="colors" role="group" aria-label="색상 고르기" id="colors"></div>
+      </div>
+      <div class="actions">
+        <button class="action-btn" id="undoBtn" disabled><span class="ico" aria-hidden="true">↩️</span>되돌리기</button>
+        <button class="action-btn" id="resetBtn"><span class="ico" aria-hidden="true">🔄</span>처음부터</button>
+        <button class="action-btn" id="saveBtn"><span class="ico" aria-hidden="true">💾</span>저장하기</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h2 id="modalTitle">처음부터 칠할까요?</h2>
+    <p>지금까지 칠한 색이 모두 지워져요.</p>
+    <div class="row">
+      <button class="cancel" id="modalCancel">아니요</button>
+      <button class="confirm" id="modalConfirm">처음부터</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* 모든 선화는 이 앱을 위해 새로 그린 오리지널 그림입니다.
+   전래동화는 공공영역 이야기 소재만 사용했습니다. */
+var SKY = '<rect class="region no-stroke" x="-200" y="0" width="1000" height="600"/>';
+var SUN = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="line" d="M0 -52 V-68M37 -37 L48 -48M52 0 H68M37 37 L48 48M0 52 V68M-37 37 L-48 48M-52 0 H-68M-37 -37 L-48 -48"/>'
+    + '<circle class="region" cx="0" cy="0" r="40"/>'
+    + '<circle class="detail" cx="-13" cy="-4" r="4"/><circle class="detail" cx="13" cy="-4" r="4"/>'
+    + '<path class="line thin" d="M-11 10 Q0 20 11 10"/>'
+    + '<circle class="region" cx="-24" cy="8" r="8"/><circle class="region" cx="24" cy="8" r="8"/></g>';
+};
+var CLOUD = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="region" d="M-56 22 Q-78 22 -74 2 Q-71 -16 -48 -18 Q-42 -42 -14 -44 Q4 -60 28 -45 Q54 -47 59 -24 Q79 -18 72 3 Q67 22 46 22 Z"/></g>';
+};
+var STAR = function (x, y, r) {
+  var pts = [];
+  for (var i = 0; i < 10; i++) {
+    var ang = -Math.PI / 2 + i * Math.PI / 5;
+    var rad = i % 2 === 0 ? r : r * 0.45;
+    pts.push((x + rad * Math.cos(ang)).toFixed(1) + ',' + (y + rad * Math.sin(ang)).toFixed(1));
+  }
+  return '<polygon class="region" points="' + pts.join(' ') + '"/>';
+};
+var MOON = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="region" d="M34 -62 A70 70 0 1 0 34 62 A54 54 0 1 1 34 -62 Z"/>'
+    + '<circle class="region" cx="-30" cy="-24" r="12"/><circle class="region" cx="-44" cy="22" r="9"/>'
+    + '<circle class="detail" cx="-16" cy="-2" r="4"/>'
+    + '<path class="line thin" d="M-30 14 Q-20 22 -9 15"/></g>';
+};
+var HILLS = '<path class="region" d="M-200 440 Q-60 386 80 410 Q220 370 340 410 Q470 452 600 408 Q710 376 800 420 L800 600 L-200 600 Z"/>'
+  + '<path class="region" d="M-200 514 Q-40 472 120 498 Q280 458 420 496 Q560 528 680 500 Q760 484 800 500 L800 600 L-200 600 Z"/>';
+var GROUND = '<path class="region" d="M-200 506 Q100 452 300 488 Q500 452 800 506 L800 600 L-200 600 Z"/>';
+var GRASS = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="line thin" d="M0 0 Q-4 -26 -16 -38M6 0 Q6 -30 2 -46M12 0 Q18 -24 30 -34"/></g>';
+};
+var FLOWER = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="line thin" d="M0 14 V76"/>'
+    + '<path class="region" d="M0 52 Q-30 40 -36 14 Q-12 16 0 38 Z"/>'
+    + '<circle class="region" cx="0" cy="-22" r="17"/>'
+    + '<circle class="region" cx="-21" cy="-7" r="17"/>'
+    + '<circle class="region" cx="21" cy="-7" r="17"/>'
+    + '<circle class="region" cx="-13" cy="15" r="17"/>'
+    + '<circle class="region" cx="13" cy="15" r="17"/>'
+    + '<circle class="region" cx="0" cy="-3" r="14"/></g>';
+};
+var BFLY = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<ellipse class="region" cx="-26" cy="-16" rx="24" ry="32" transform="rotate(-38 -26 -16)"/>'
+    + '<ellipse class="region" cx="26" cy="-16" rx="24" ry="32" transform="rotate(38 26 -16)"/>'
+    + '<ellipse class="region" cx="-21" cy="18" rx="19" ry="25" transform="rotate(34 -21 18)"/>'
+    + '<ellipse class="region" cx="21" cy="18" rx="19" ry="25" transform="rotate(-34 21 18)"/>'
+    + '<ellipse class="region" cx="0" cy="2" rx="8" ry="24"/>'
+    + '<circle class="region" cx="0" cy="-26" r="10"/>'
+    + '<path class="line thin" d="M-4 -34 Q-16 -50 -26 -52M4 -34 Q16 -50 26 -52"/></g>';
+};
+var BIRD = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="line thin" d="M-30 0 Q-14 -16 0 -2 Q14 -16 30 0"/></g>';
+};
+var TREE = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="region" d="M-16 0 Q-12 -60 -20 -104 L-44 -140 Q-30 -146 -14 -122 L-10 -150 L8 -150 L14 -118 Q30 -144 46 -136 L22 -102 Q16 -56 18 0 Z"/>'
+    + '<path class="line thin" d="M0 -8 V-70"/>'
+    + '<path class="region" d="M-72 -128 Q-96 -158 -64 -178 Q-66 -212 -28 -214 Q-14 -240 18 -228 Q50 -242 62 -212 Q94 -202 84 -170 Q108 -146 80 -126 Q88 -94 52 -90 Q40 -64 8 -76 Q-20 -60 -36 -84 Q-70 -82 -66 -110 Q-82 -114 -72 -128 Z"/>'
+    + '<circle class="region" cx="-38" cy="-150" r="13"/><circle class="region" cx="34" cy="-178" r="13"/>'
+    + '<circle class="region" cx="6" cy="-116" r="13"/><circle class="region" cx="56" cy="-126" r="11"/></g>';
+};
+var PINE = function (x, y, s) {
+  var tier = function (cy, w) {
+    return '<path class="region" d="M' + (-w) + ' ' + cy + ' Q' + (-w * 0.66) + ' ' + (cy + 20) + ' ' + (-w * 0.4) + ' ' + (cy + 6)
+      + ' Q' + (-w * 0.16) + ' ' + (cy + 22) + ' 0 ' + (cy + 7)
+      + ' Q' + (w * 0.16) + ' ' + (cy + 22) + ' ' + (w * 0.4) + ' ' + (cy + 6)
+      + ' Q' + (w * 0.66) + ' ' + (cy + 20) + ' ' + w + ' ' + cy
+      + ' Q' + (w * 0.62) + ' ' + (cy - 30) + ' ' + (w * 0.3) + ' ' + (cy - 36)
+      + ' L' + (-w * 0.3) + ' ' + (cy - 36)
+      + ' Q' + (-w * 0.62) + ' ' + (cy - 30) + ' ' + (-w) + ' ' + cy + ' Z"/>';
+  };
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="region" d="M-13 0 Q-8 -70 -14 -128 L14 -128 Q8 -70 13 0 Z"/>'
+    + '<path class="line thin" d="M-6 -30 Q0 -24 7 -32M-7 -74 Q0 -68 8 -76"/>'
+    + tier(-108, 96) + tier(-168, 78) + tier(-224, 58) + '</g>';
+};
+var ACACIA = function (x, y, s) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + '<path class="region" d="M-12 0 Q-6 -70 -34 -128 L-18 -138 Q-2 -104 2 -84 Q10 -112 34 -140 L48 -128 Q18 -76 14 0 Z"/>'
+    + '<path class="region" d="M-118 -142 Q-126 -176 -84 -182 Q-66 -206 -28 -196 Q2 -216 36 -200 Q76 -212 94 -186 Q128 -178 116 -146 Q96 -128 58 -136 Q20 -122 -22 -134 Q-76 -122 -118 -142 Z"/>'
+    + '<path class="line thin" d="M-70 -160 Q-40 -146 -8 -158M18 -172 Q52 -158 84 -168"/></g>';
+};
+var FENCE = function (y) {
+  var s = '<path class="region" d="M-200 ' + (y + 26) + ' H800 V' + (y + 52) + ' H-200 Z"/>';
+  for (var x = -126; x < 800; x += 72) {
+    s += '<path class="region" d="M' + x + ' ' + (y + 96) + ' V' + (y + 14) + ' Q' + (x + 17) + ' ' + (y - 8) + ' ' + (x + 34) + ' ' + (y + 14) + ' V' + (y + 96) + ' Z"/>';
+  }
+  return s;
+};
+var EYES = function (x1, x2, y, r) {
+  return '<circle class="detail" cx="' + x1 + '" cy="' + y + '" r="' + r + '"/>'
+    + '<circle class="detail" cx="' + x2 + '" cy="' + y + '" r="' + r + '"/>'
+    + '<circle class="detail-white" cx="' + (x1 + r * 0.35) + '" cy="' + (y - r * 0.4) + '" r="' + (r * 0.34) + '"/>'
+    + '<circle class="detail-white" cx="' + (x2 + r * 0.35) + '" cy="' + (y - r * 0.4) + '" r="' + (r * 0.34) + '"/>';
+};
+var CHEEKS = function (x1, x2, y, r) {
+  return '<circle class="region" cx="' + x1 + '" cy="' + y + '" r="' + r + '"/>'
+    + '<circle class="region" cx="' + x2 + '" cy="' + y + '" r="' + r + '"/>';
+};
+
+var PICTURES = [
+{ id:'tiger', cat:'tale', name:'호랑이', svg: SKY + SUN(14, 92, 0.95) + CLOUD(552, 84, 1.05) + BIRD(330, 78, 0.8)
+  /* 산 */
+  + '<path class="region" d="M-170 452 L-52 312 Q-30 282 -6 312 L58 362 L118 452 Z"/>'
+  + '<path class="region" d="M-34 334 Q-8 306 18 334 L4 356 Q-8 344 -20 358 Z"/>'
+  + '<path class="region" d="M486 452 L588 330 Q610 302 634 330 L716 452 Z"/>'
+  + '<path class="region" d="M586 352 Q610 326 634 352 L620 372 Q610 362 598 374 Z"/>'
+  + GROUND + PINE(-22, 530, 0.8)
+  /* 꼬리 */
+  + '<path class="region" d="M398 520 Q512 506 522 402 Q528 330 466 312 Q440 306 438 332 Q440 360 472 372 Q492 420 452 462 Q420 494 386 486 Z"/>'
+  + '<path class="line" d="M492 352 Q474 366 452 362M508 424 Q486 434 464 426M478 486 Q456 492 438 482"/>'
+  /* 몸통 */
+  + '<path class="region" d="M186 548 Q162 442 210 382 Q252 340 300 340 Q348 340 390 382 Q438 442 414 548 Q300 572 186 548 Z"/>'
+  + '<path class="line" d="M206 428 Q232 438 244 462M394 428 Q368 438 356 462M200 486 Q224 492 238 510M400 486 Q376 492 362 510"/>'
+  + '<ellipse class="region" cx="300" cy="502" rx="70" ry="52"/>'
+  /* 앞다리·발 */
+  + '<path class="region" d="M238 446 Q232 512 238 548 L284 548 Q288 500 282 446 Z"/>'
+  + '<path class="region" d="M318 446 Q312 500 316 548 L362 548 Q368 512 362 446 Z"/>'
+  + '<ellipse class="region" cx="192" cy="552" rx="50" ry="27"/><ellipse class="region" cx="408" cy="552" rx="50" ry="27"/>'
+  + '<path class="line thin" d="M176 536 v14M202 534 v16M392 534 v16M418 536 v14M252 534 v14M348 534 v14"/>'
+  /* 귀·머리 */
+  + '<circle class="region" cx="204" cy="176" r="44"/><circle class="region" cx="396" cy="176" r="44"/>'
+  + '<circle class="region" cx="204" cy="176" r="21"/><circle class="region" cx="396" cy="176" r="21"/>'
+  + '<path class="region" d="M300 142 Q394 142 412 226 L438 258 L410 280 L430 314 Q402 392 300 392 Q198 392 170 314 L190 280 L162 258 L188 226 Q206 142 300 142 Z"/>'
+  + '<path class="line" d="M300 148 v40M252 158 l12 36M348 158 l-12 36M188 292 l38 6M412 292 l-38 6M196 330 l36 -6M404 330 l-36 -6"/>'
+  + '<path class="line thin" d="M222 238 Q244 226 266 236M334 236 Q356 226 378 238"/>'
+  + EYES(248, 352, 272, 13)
+  + '<ellipse class="region" cx="300" cy="338" rx="68" ry="48"/>'
+  + '<path class="region" d="M272 316 Q300 300 328 316 Q322 342 300 344 Q278 342 272 316 Z"/>'
+  + '<path class="line" d="M300 344 v14M300 358 Q282 378 256 366M300 358 Q318 378 344 366"/>'
+  + '<path class="region" d="M264 368 L282 368 L273 392 Z"/><path class="region" d="M318 368 L336 368 L327 392 Z"/>'
+  + '<path class="line thin" d="M214 330 L150 318M218 356 L156 364M386 330 L450 318M382 356 L444 364"/>'
+  + CHEEKS(212, 388, 330, 20)
+  /* 떡 접시 */
+  + '<path class="region" d="M456 552 Q470 512 506 522 Q516 498 542 512 Q568 518 564 552 Q510 568 458 552 Z"/>'
+  + '<path class="line thin" d="M488 536 Q500 526 512 536M522 540 Q534 531 546 540"/>'
+  + '<ellipse class="region" cx="510" cy="560" rx="62" ry="16"/>'
+  + FLOWER(-52, 538, 0.75) + GRASS(636, 586, 0.9) + GRASS(120, 592, 0.8) },
+{ id:'siblings', cat:'tale', name:'오누이와 동아줄', svg: SKY + MOON(548, 104, 1.05)
+  + STAR(26, 72, 26) + STAR(206, 136, 19) + STAR(296, 58, 20) + STAR(232, 222, 16) + STAR(636, 232, 17)
+  + CLOUD(644, 322, 0.8)
+  + '<path class="region" d="M-200 486 Q-40 440 120 468 Q280 428 420 462 Q560 492 800 462 L800 600 L-200 600 Z"/>'
+  /* 나무 */
+  + '<g transform="translate(-58 0)">'
+  + '<path class="region" d="M58 600 Q66 470 52 392 L30 330 Q48 322 66 356 L72 300 L98 300 L104 352 Q124 318 142 328 L112 394 Q104 486 118 600 Z"/>'
+  + '<path class="line thin" d="M84 590 Q80 500 88 430M70 470 Q56 448 44 442"/>'
+  + '<path class="region" d="M8 300 Q-16 262 22 240 Q16 202 58 196 Q66 162 104 172 Q130 146 158 170 Q192 168 194 202 Q224 222 200 250 Q214 284 178 294 Q172 326 136 318 Q116 342 88 324 Q54 336 42 308 Q14 318 8 300 Z"/>'
+  + '<circle class="region" cx="66" cy="238" r="12"/><circle class="region" cx="138" cy="214" r="12"/><circle class="region" cx="104" cy="282" r="11"/></g>'
+  /* 동아줄 */
+  + '<rect class="region" x="340" y="-6" width="26" height="372" rx="12"/>'
+  + '<path class="line thin" d="M342 40 l22 18M342 96 l22 18M342 152 l22 18M342 208 l22 18M342 264 l22 18M342 320 l22 18"/>'
+  + '<circle class="region" cx="353" cy="84" r="23"/><circle class="region" cx="353" cy="196" r="23"/><circle class="region" cx="353" cy="308" r="23"/>'
+  /* 오빠 */
+  + '<path class="region" d="M302 490 Q328 436 342 388 L362 396 Q348 448 328 502 Z"/>'
+  + '<circle class="region" cx="352" cy="386" r="15"/>'
+  + '<path class="region" d="M196 600 L204 496 Q206 458 246 448 L292 448 Q322 458 324 496 L330 600 L282 600 L266 528 L248 600 Z"/>'
+  + '<path class="region" d="M202 512 Q200 452 246 440 L294 440 Q330 452 328 512 L322 540 Q264 556 208 540 Z"/>'
+  + '<path class="line thin" d="M238 444 L266 492 L294 444M266 492 V540"/>'
+  + '<path class="region" d="M266 492 L300 472 Q306 496 288 512 Q272 508 266 492 Z"/>'
+  + '<path class="region" d="M212 600 L252 600 L252 578 Q228 570 212 584 Z"/><path class="region" d="M282 600 L326 600 Q322 578 296 578 L282 584 Z"/>'
+  + '<circle class="region" cx="266" cy="384" r="56"/>'
+  + '<path class="region" d="M210 384 a56 56 0 0 1 112 0 Q300 334 266 354 Q232 334 210 384 Z"/>'
+  + '<circle class="region" cx="266" cy="322" r="17"/>'
+  + '<path class="line thin" d="M232 380 Q244 372 256 379M278 379 Q290 372 302 380"/>'
+  + EYES(246, 288, 392, 7)
+  + '<ellipse class="region" cx="267" cy="420" rx="11" ry="13"/>'
+  + CHEEKS(224, 310, 416, 13)
+  /* 누이 */
+  + '<path class="region" d="M402 490 Q378 436 364 390 L344 398 Q358 450 378 502 Z"/>'
+  + '<circle class="region" cx="354" cy="392" r="15"/>'
+  + '<path class="region" d="M372 600 L392 492 Q396 452 438 444 L470 444 Q508 452 514 492 L532 600 Z"/>'
+  + '<path class="line thin" d="M420 520 L412 592M452 516 V594M484 520 L492 592"/>'
+  + '<circle class="region" cx="428" cy="556" r="14"/><circle class="region" cx="478" cy="562" r="14"/>'
+  + '<path class="region" d="M388 512 Q386 452 432 442 L474 442 Q512 452 510 512 L504 538 Q448 552 394 538 Z"/>'
+  + '<path class="line thin" d="M424 446 L450 492 L476 446M450 492 V536"/>'
+  + '<path class="region" d="M450 492 L484 472 Q490 496 472 512 Q456 508 450 492 Z"/>'
+  + '<path class="region" d="M404 600 L444 600 Q440 580 418 580 L404 586 Z"/><path class="region" d="M462 600 L504 600 L500 584 Q478 576 462 586 Z"/>'
+  + '<path class="region" d="M500 392 Q530 440 522 500 L496 494 Q502 442 484 404 Z"/>'
+  + '<path class="region" d="M488 500 L522 500 L514 536 L496 536 Z"/>'
+  + '<circle class="region" cx="450" cy="384" r="56"/>'
+  + '<path class="region" d="M394 384 a56 56 0 0 1 112 0 Q484 332 450 354 Q416 332 394 384 Z"/>'
+  + '<path class="region" d="M436 330 Q450 310 464 330 Q450 342 436 330 Z"/>'
+  + '<path class="line thin" d="M416 380 Q428 372 440 379M462 379 Q474 372 486 380"/>'
+  + EYES(430, 472, 392, 7)
+  + '<ellipse class="region" cx="451" cy="420" rx="11" ry="13"/>'
+  + CHEEKS(408, 494, 416, 13)
+  /* 호랑이 살짝 */
+  + '<g transform="translate(72 -18)"><circle class="region" cx="536" cy="500" r="26"/><circle class="region" cx="536" cy="500" r="12"/>'
+  + '<path class="region" d="M488 600 Q480 540 516 516 Q536 504 558 516 Q588 538 586 600 Z"/>'
+  + '<path class="line thin" d="M536 518 v22M512 526 l10 18M560 526 l-10 18"/>'
+  + EYES(522, 552, 552, 6)
+  + '<path class="region" d="M528 568 Q537 562 546 568 Q542 578 537 578 Q532 578 528 568 Z"/></g>'
+  + GRASS(170, 592, 0.9) + GRASS(660, 596, 0.8)
+  + '<circle class="region" cx="238" cy="300" r="9"/><circle class="region" cx="470" cy="286" r="9"/><circle class="region" cx="160" cy="420" r="9"/>' },
+{ id:'rabbit', cat:'tale', name:'토끼', svg: SKY + SUN(584, 88, 0.9) + CLOUD(48, 86, 1) + BIRD(300, 70, 0.75)
+  + HILLS + FENCE(392)
+  /* 당근밭 */
+  + '<g transform="translate(54 0)"><path class="region" d="M436 600 Q440 548 500 540 Q562 548 570 600 Z"/>'
+  + '<path class="region" d="M478 552 L492 600 L506 552 Q492 542 478 552 Z"/>'
+  + '<path class="line thin" d="M484 572 h16"/>'
+  + '<ellipse class="region" cx="476" cy="524" rx="13" ry="30" transform="rotate(-22 476 524)"/>'
+  + '<ellipse class="region" cx="500" cy="516" rx="13" ry="34"/>'
+  + '<ellipse class="region" cx="524" cy="524" rx="13" ry="30" transform="rotate(22 524 524)"/></g>'
+  /* 꼬리 */
+  + '<path class="region" d="M158 500 Q128 486 138 456 Q122 432 150 420 Q158 392 186 404 Q210 392 220 418 Q246 428 232 454 Q248 482 220 494 Q212 522 184 512 Q168 518 158 500 Z"/>'
+  /* 귀 */
+  + '<path class="region" d="M238 252 Q196 150 214 62 Q222 28 252 40 Q288 56 282 160 Q278 224 268 258 Z"/>'
+  + '<path class="region" d="M240 226 Q216 146 230 78 Q238 58 252 70 Q268 92 262 168 Q258 210 254 232 Z"/>'
+  + '<path class="region" d="M330 254 Q348 150 402 92 Q428 66 448 92 Q462 122 414 178 Q378 220 356 262 Z"/>'
+  + '<path class="region" d="M344 230 Q362 158 400 116 Q416 100 428 114 Q434 134 398 176 Q372 206 358 236 Z"/>'
+  /* 몸통 */
+  + '<path class="region" d="M190 552 Q172 452 224 402 Q262 368 302 368 Q342 368 380 402 Q432 452 414 552 Q302 576 190 552 Z"/>'
+  + '<ellipse class="region" cx="302" cy="486" rx="70" ry="66"/>'
+  /* 발 */
+  + '<ellipse class="region" cx="196" cy="560" rx="58" ry="28"/><ellipse class="region" cx="408" cy="560" rx="58" ry="28"/>'
+  + '<ellipse class="region" cx="196" cy="560" rx="24" ry="13"/><ellipse class="region" cx="408" cy="560" rx="24" ry="13"/>'
+  + '<circle class="region" cx="166" cy="546" r="11"/><circle class="region" cx="196" cy="542" r="11"/><circle class="region" cx="226" cy="546" r="11"/>'
+  + '<circle class="region" cx="378" cy="546" r="11"/><circle class="region" cx="408" cy="542" r="11"/><circle class="region" cx="438" cy="546" r="11"/>'
+  /* 머리 */
+  + '<path class="region" d="M302 218 Q396 218 404 308 L428 334 L402 352 Q394 428 302 428 Q210 428 202 352 L176 334 L200 308 Q208 218 302 218 Z"/>'
+  + '<path class="line thin" d="M276 226 Q286 204 302 196 Q310 214 322 200 Q330 218 336 230"/>'
+  + '<path class="line thin" d="M232 300 Q252 288 272 298M332 298 Q352 288 372 300"/>'
+  + EYES(256, 348, 322, 12)
+  + '<path class="line thin" d="M238 306 l-14 -10M366 306 l14 -10"/>'
+  + '<path class="region" d="M282 352 Q302 340 322 352 Q316 370 302 371 Q288 370 282 352 Z"/>'
+  + '<path class="line" d="M302 371 v10M302 381 Q288 396 270 388M302 381 Q316 396 334 388"/>'
+  + '<rect class="region" x="287" y="388" width="30" height="32" rx="7"/>'
+  + '<path class="line thin" d="M302 390 v28"/>'
+  + '<path class="line thin" d="M222 352 L164 342M226 376 L170 384M382 352 L440 342M378 376 L434 384"/>'
+  + CHEEKS(224, 380, 372, 19)
+  /* 안은 당근 */
+  + '<ellipse class="region" cx="270" cy="458" rx="14" ry="32" transform="rotate(-26 270 458)"/>'
+  + '<ellipse class="region" cx="302" cy="450" rx="14" ry="36"/>'
+  + '<ellipse class="region" cx="334" cy="458" rx="14" ry="32" transform="rotate(26 334 458)"/>'
+  + '<path class="region" d="M254 484 Q302 464 350 484 L320 574 Q302 594 284 574 Z"/>'
+  + '<path class="line thin" d="M274 514 h32M284 544 h26"/>'
+  + '<ellipse class="region" cx="242" cy="500" rx="30" ry="20" transform="rotate(28 242 500)"/>'
+  + '<ellipse class="region" cx="362" cy="500" rx="30" ry="20" transform="rotate(-28 362 500)"/>'
+  + FLOWER(16, 514, 0.9) + BFLY(556, 264, 0.85) + GRASS(96, 592, 0.9) },
+{ id:'turtle', cat:'tale', name:'거북이', svg: SKY + SUN(16, 90, 0.9) + CLOUD(548, 82, 1.05) + BIRD(292, 72, 0.75)
+  + '<path class="region" d="M-200 436 Q-40 398 120 424 Q280 392 420 424 Q560 450 800 420 L800 600 L-200 600 Z"/>'
+  /* 갈대 */
+  + '<path class="line" d="M-6 520 Q-12 420 0 340M34 524 Q36 436 26 366M606 520 Q612 428 602 352"/>'
+  + '<rect class="region" x="-14" y="286" width="28" height="76" rx="14"/>'
+  + '<rect class="region" x="12" y="316" width="26" height="68" rx="13"/>'
+  + '<rect class="region" x="590" y="300" width="28" height="74" rx="14"/>'
+  + '<path class="region" d="M-6 470 Q-42 430 -38 384 Q-6 420 2 462 Z"/>'
+  + '<path class="region" d="M606 466 Q642 428 638 384 Q606 418 598 458 Z"/>'
+  /* 물 */
+  + '<path class="region" d="M-200 486 Q-100 458 0 484 Q100 510 200 484 Q300 458 400 484 Q500 510 600 484 Q700 458 800 484 L800 600 L-200 600 Z"/>'
+  + '<path class="line thin" d="M-60 544 Q-16 528 28 544M520 556 Q568 540 616 556M220 578 Q264 564 308 578"/>'
+  /* 연잎·연꽃 */
+  + '<path class="region" d="M96 552 a52 26 0 1 1 52 -26 L118 540 Z"/>'
+  + '<path class="region" d="M452 516 a46 23 0 1 1 46 -23 L472 504 Z"/>'
+  /* 다리 */
+  + '<path class="region" d="M368 452 Q420 470 428 522 Q430 552 398 552 Q366 548 356 500 Q350 466 368 452 Z"/>'
+  + '<path class="line thin" d="M384 536 v-16M406 538 v-16"/>'
+  + '<path class="region" d="M150 452 Q104 474 104 520 Q106 548 136 544 Q164 536 168 492 Q170 460 150 452 Z"/>'
+  + '<path class="line thin" d="M122 530 v-15M144 532 v-15"/>'
+  /* 꼬리 */
+  + '<path class="region" d="M104 420 L48 452 L108 464 Z"/>'
+  /* 등껍질 */
+  + '<path class="region" d="M92 452 A188 164 0 0 1 468 452 Z"/>'
+  + '<path class="region" d="M92 452 L468 452 L468 478 Q280 506 92 478 Z"/>'
+  + '<path class="line thin" d="M156 460 v16M224 468 v16M292 470 v16M360 468 v16M420 460 v16"/>'
+  + '<path class="region" d="M280 302 L340 336 L340 402 L280 436 L220 402 L220 336 Z"/>'
+  + '<path class="region" d="M206 330 L150 356 L142 420 L206 438 L206 402 Z"/>'
+  + '<path class="region" d="M354 330 L410 356 L418 420 L354 438 L354 402 Z"/>'
+  + '<circle class="region" cx="280" cy="369" r="30"/>'
+  + '<circle class="region" cx="176" cy="394" r="21"/><circle class="region" cx="384" cy="394" r="21"/>'
+  /* 목·머리 */
+  + '<path class="region" d="M436 404 Q484 392 504 356 L548 382 Q530 438 468 454 Z"/>'
+  + '<circle class="region" cx="518" cy="364" r="60"/>'
+  + '<path class="line thin" d="M490 326 Q506 315 522 324"/>'
+  + '<circle class="detail" cx="536" cy="356" r="11"/><circle class="detail-white" cx="540" cy="351" r="4"/>'
+  + '<circle class="detail" cx="564" cy="382" r="4"/>'
+  + '<path class="line" d="M524 400 Q546 418 570 400"/>'
+  + CHEEKS(494, 494, 396, 16)
+  + '<g transform="translate(28 542)">'
+  + '<path class="region" d="M0 22 Q-40 6 -44 -30 Q-16 -22 0 4 Q16 -22 44 -30 Q40 6 0 22 Z"/>'
+  + '<path class="region" d="M0 20 Q-22 -8 -12 -44 Q0 -30 12 -44 Q22 -8 0 20 Z"/></g>'
+  /* 잠자리 */
+  + '<g transform="translate(430 210) rotate(18)">'
+  + '<ellipse class="region" cx="-40" cy="-16" rx="42" ry="15" transform="rotate(-24 -40 -16)"/>'
+  + '<ellipse class="region" cx="40" cy="-16" rx="42" ry="15" transform="rotate(24 40 -16)"/>'
+  + '<ellipse class="region" cx="-34" cy="14" rx="34" ry="13" transform="rotate(20 -34 14)"/>'
+  + '<ellipse class="region" cx="34" cy="14" rx="34" ry="13" transform="rotate(-20 34 14)"/>'
+  + '<rect class="region" x="-9" y="-24" width="18" height="92" rx="9"/>'
+  + '<path class="line thin" d="M-9 2 h18M-9 26 h18M-9 48 h18"/>'
+  + '<circle class="region" cx="0" cy="-34" r="15"/>'
+  + '<circle class="detail" cx="-6" cy="-36" r="4"/><circle class="detail" cx="6" cy="-36" r="4"/></g>'
+  + GRASS(330, 596, 0.8) },
+{ id:'gourd', cat:'tale', name:'흥부와 큰 박', svg: SKY + SUN(2, 84, 0.88) + CLOUD(252, 64, 0.92)
+  /* 제비 (씨앗을 물고 날아와요) */
+  + '<path class="region" d="M412 130 Q366 112 330 96 Q320 92 326 106 Q360 132 402 148 Z"/>'
+  + '<path class="region" d="M408 148 Q368 164 338 186 Q328 194 342 195 Q380 178 410 160 Z"/>'
+  + '<path class="region" d="M398 152 Q394 108 444 96 Q480 84 508 98 Q538 110 536 134 Q534 160 498 170 Q440 184 398 152 Z"/>'
+  + '<path class="line thin" d="M422 160 Q470 178 514 150"/>'
+  + '<path class="region" d="M440 114 Q450 56 506 42 Q514 92 478 124 Q456 134 440 114 Z"/>'
+  + '<path class="line thin" d="M458 106 Q478 76 496 62"/>'
+  + '<path class="region" d="M532 118 L566 131 L532 146 Z"/>'
+  + '<circle class="detail" cx="512" cy="120" r="6"/>'
+  + '<circle class="region" cx="496" cy="144" r="11"/>'
+  + '<circle class="region" cx="574" cy="142" r="11"/>'
+  + '<path class="line thin" d="M567 136 q7 6 14 0"/>'
+  /* 초가집 (뒤쪽에 작게) */
+  + '<g transform="translate(-52 148) scale(0.72)"><rect class="region" x="52" y="318" width="216" height="176" rx="10"/>'
+  + '<path class="region" d="M16 330 Q30 226 160 208 Q290 226 304 330 Q236 306 160 306 Q84 306 16 330 Z"/>'
+  + '<path class="line thin" d="M42 308 Q160 276 280 308M68 278 Q160 250 254 278M102 252 Q160 232 220 252"/>'
+  + '<rect class="region" x="78" y="356" width="66" height="66" rx="8"/>'
+  + '<path class="line thin" d="M111 356 v66M78 389 h66"/>'
+  + '<rect class="region" x="182" y="368" width="58" height="126" rx="8"/>'
+  + '<circle class="region" cx="226" cy="434" r="9"/>'
+  + '<path class="line thin" d="M182 404 h58M182 452 h58"/>'
+  + '<rect class="region" x="234" y="198" width="40" height="60" rx="8"/>'
+  + '<circle class="region" cx="258" cy="180" r="16"/><circle class="region" cx="282" cy="156" r="12"/></g>'
+  + GROUND
+  /* 박 덩굴·잎·꼭지 */
+  + '<path class="line" d="M494 212 Q532 182 558 208 Q574 226 556 242 Q540 252 532 236"/>'
+  + '<path class="region" d="M518 194 Q552 164 586 182 Q566 216 530 212 Z"/>'
+  + '<path class="region" d="M452 208 Q422 180 392 196 Q410 228 442 224 Z"/>'
+  + '<path class="region" d="M460 258 Q464 216 502 204 Q494 240 488 262 Z"/>'
+  /* 큰 박 (하나로 이어진 박 모양) */
+  + '<path class="region" d="M478 254 C524 254 546 296 542 342 C539 376 536 400 534 420 C556 446 568 486 560 526 C552 568 520 590 478 590 C436 590 404 568 396 526 C388 486 400 446 422 420 C420 400 417 376 414 342 C410 296 432 254 478 254 Z"/>'
+  + '<path class="line thin" d="M444 286 Q428 344 436 402M512 286 Q528 344 520 402M432 450 Q414 512 440 558M524 450 Q542 512 516 558"/>'
+  + '<path class="line" d="M418 468 l26 16 l-19 21 l29 13"/>'
+  + STAR(448, 332, 18) + STAR(514, 502, 20)
+  /* 보물 자루·엽전 (박 앞쪽에 쏟아져요) */
+  + '<path class="region" d="M304 594 Q300 556 326 546 L360 546 Q384 556 380 594 Z"/>'
+  + '<path class="line thin" d="M322 550 Q342 564 364 550M324 574 h36"/>'
+  + '<circle class="region" cx="402" cy="570" r="24"/><rect class="region" x="393" y="561" width="18" height="18"/>'
+  + '<circle class="region" cx="568" cy="576" r="22"/><rect class="region" x="560" y="568" width="16" height="16"/>'
+  /* 흥부 (가장 앞에 크게) */
+  + '<path class="region" d="M168 600 L176 502 Q180 466 214 458 L246 458 Q276 466 280 502 L288 600 L244 600 L228 524 L212 600 Z"/>'
+  + '<path class="region" d="M164 524 Q160 448 210 438 L250 438 Q296 448 292 524 L286 552 Q228 568 170 552 Z"/>'
+  + '<path class="line thin" d="M206 442 L228 494 L252 442M228 494 V550"/>'
+  + '<path class="region" d="M228 494 L262 474 Q268 500 250 516 Q234 512 228 494 Z"/>'
+  + '<path class="region" d="M268 478 Q318 432 344 398 L368 418 Q332 468 290 504 Z"/>'
+  + '<circle class="region" cx="360" cy="406" r="16"/>'
+  + '<path class="region" d="M178 452 Q148 502 156 550 L188 554 Q188 502 200 462 Z"/>'
+  + '<circle class="region" cx="172" cy="558" r="14"/>'
+  + '<path class="region" d="M172 600 L214 600 Q210 578 188 578 L172 586 Z"/>'
+  + '<path class="region" d="M242 600 L286 600 L282 584 Q258 576 242 586 Z"/>'
+  + '<circle class="region" cx="228" cy="372" r="62"/>'
+  + '<path class="region" d="M166 372 a62 62 0 0 1 124 0 Q262 318 228 340 Q194 318 166 372 Z"/>'
+  + '<circle class="region" cx="228" cy="302" r="18"/>'
+  + '<path class="line thin" d="M194 374 Q206 366 218 373M240 373 Q252 366 264 374"/>'
+  + EYES(208, 250, 382, 8)
+  + '<path class="line thin" d="M228 392 q6 8 0 14"/>'
+  + '<path class="line" d="M206 420 Q228 438 252 420"/>'
+  + CHEEKS(192, 264, 404, 13)
+  + FLOWER(-36, 542, 0.8) + GRASS(120, 594, 0.85) },
+{ id:'magpie', cat:'tale', name:'까치와 종', svg: SKY + SUN(10, 86, 0.85) + CLOUD(238, 70, 0.9) + BIRD(142, 142, 0.7)
+  + GROUND
+  /* 종각 기둥·지붕 */
+  + '<rect class="region" x="300" y="196" width="36" height="330" rx="10"/>'
+  + '<rect class="region" x="528" y="196" width="36" height="330" rx="10"/>'
+  + '<rect class="region" x="282" y="196" width="300" height="34" rx="12"/>'
+  + '<path class="region" d="M240 198 Q252 122 432 108 Q612 122 624 198 Q604 186 586 194 Q518 168 432 168 Q346 168 278 194 Q260 186 240 198 Z"/>'
+  + '<path class="line thin" d="M308 180 Q320 142 354 128M374 172 Q382 136 406 120M432 170 V114M490 172 Q482 136 458 120M556 180 Q544 142 510 128"/>'
+  + '<rect class="region" x="388" y="88" width="88" height="30" rx="14"/>'
+  + '<circle class="region" cx="432" cy="76" r="17"/>'
+  /* 종 */
+  + '<rect class="region" x="414" y="230" width="36" height="34" rx="8"/>'
+  + '<path class="region" d="M330 470 Q322 322 432 286 Q542 322 534 470 L552 512 L312 512 Z"/>'
+  + '<path class="region" d="M312 512 L552 512 L552 548 L312 548 Z"/>'
+  + '<path class="line thin" d="M344 400 Q432 430 520 400M352 462 Q432 488 512 462"/>'
+  + '<circle class="region" cx="432" cy="356" r="38"/>'
+  + '<circle class="region" cx="432" cy="356" r="17"/>'
+  + '<circle class="region" cx="362" cy="356" r="14"/><circle class="region" cx="502" cy="356" r="14"/>'
+  + '<circle class="region" cx="376" cy="436" r="13"/><circle class="region" cx="488" cy="436" r="13"/>'
+  + STAR(196, 208, 16) + STAR(540, 262, 14)
+  /* 소나무 가지 */
+  + '<path class="region" d="M28 492 Q-2 462 30 442 Q34 412 68 420 Q88 396 114 416 Q142 410 146 440 Q168 460 144 482 Q146 508 116 508 L52 508 Q30 508 28 492 Z"/>'
+  + '<path class="line thin" d="M54 472 l-18 -26M78 464 V430M102 468 l16 -26"/>'
+  + '<path class="region" d="M-10 528 Q110 478 248 486 L246 516 Q112 518 -10 566 Z"/>'
+  + '<path class="line thin" d="M36 522 Q100 500 170 498"/>'
+  + '<ellipse class="region" cx="30" cy="542" rx="16" ry="25"/>'
+  + '<path class="line thin" d="M17 531 q13 9 26 0M17 547 q13 9 26 0"/>'
+  /* 까치 꼬리 */
+  + '<path class="region" d="M150 420 L52 556 Q42 574 62 572 L176 470 Z"/>'
+  + '<path class="region" d="M176 436 L104 566 Q98 582 116 578 L200 478 Z"/>'
+  + '<path class="line thin" d="M96 506 l34 16M132 520 l30 12"/>'
+  /* 까치 몸통·날개 */
+  + '<path class="region" d="M118 452 Q104 356 176 314 Q248 282 288 344 Q306 416 244 458 Q168 492 118 452 Z"/>'
+  + '<path class="region" d="M150 448 Q196 482 252 446 Q238 490 188 492 Q150 486 150 448 Z"/>'
+  + '<path class="region" d="M146 356 Q210 322 262 366 Q250 436 182 448 Q138 420 146 356 Z"/>'
+  + '<path class="line thin" d="M162 384 Q206 360 244 384M166 414 Q204 394 238 412"/>'
+  + '<circle class="region" cx="262" cy="300" r="56"/>'
+  + '<path class="region" d="M222 262 Q262 232 302 262 Q282 246 262 254 Q242 246 222 262 Z"/>'
+  + '<path class="region" d="M312 282 L374 306 L312 330 Z"/>'
+  + '<path class="line thin" d="M314 306 H360"/>'
+  + '<circle class="detail" cx="274" cy="292" r="10"/><circle class="detail-white" cx="277" cy="287" r="3"/>'
+  + CHEEKS(240, 240, 330, 15)
+  + '<path class="line" d="M202 472 L198 494M234 468 L236 492M182 494 h32M220 492 h32"/>'
+  + FLOWER(626, 526, 0.8) + GRASS(64, 592, 0.9) + GRASS(540, 594, 0.85) },
+{ id:'toad', cat:'tale', name:'두꺼비와 독', svg: SKY + SUN(588, 88, 0.9) + CLOUD(52, 84, 1) + BIRD(320, 70, 0.75)
+  + HILLS + FENCE(376)
+  /* 물방울 */
+  + '<path class="region" d="M330 150 Q306 188 330 212 Q354 188 330 150 Z"/>'
+  + '<path class="region" d="M398 104 Q378 136 398 156 Q418 136 398 104 Z"/>'
+  + '<path class="line thin" d="M322 190 q8 8 16 0M392 138 q6 6 12 0"/>'
+  /* 큰 독 */
+  + '<g transform="translate(54 0)"><path class="region" d="M382 282 Q338 420 384 524 Q404 570 470 570 Q536 570 556 524 Q602 420 558 282 Q470 250 382 282 Z"/>'
+  + '<ellipse class="region" cx="470" cy="274" rx="96" ry="34"/>'
+  + '<ellipse class="region" cx="470" cy="274" rx="60" ry="19"/>'
+  + '<path class="line thin" d="M446 274 q12 -8 24 0 q12 8 24 0"/>'
+  + '<path class="region" d="M362 392 Q470 436 578 392 L584 440 Q470 486 356 440 Z"/>'
+  + '<circle class="region" cx="420" cy="420" r="15"/><circle class="region" cx="470" cy="432" r="15"/><circle class="region" cx="520" cy="420" r="15"/>'
+  + '<path class="line thin" d="M384 512 Q470 544 556 512"/>'
+  /* 물 튀김 */
+  + '<path class="line" d="M392 238 q-16 -22 -36 -26M548 238 q16 -22 36 -26M470 222 v-34"/>'
+  + '<circle class="region" cx="348" cy="204" r="11"/><circle class="region" cx="584" cy="204" r="11"/><circle class="region" cx="470" cy="178" r="11"/></g>'
+  /* 두꺼비 몸통 (울퉁불퉁 등) */
+  + '<path class="region" d="M84 510 Q58 448 92 408 Q84 366 128 352 Q132 316 176 318 Q192 288 230 302 Q262 284 284 316 Q322 322 318 362 Q350 384 330 422 Q356 466 322 506 Q330 548 282 556 L128 556 Q84 550 84 510 Z"/>'
+  + '<ellipse class="region" cx="206" cy="508" rx="74" ry="46"/>'
+  + '<path class="line thin" d="M152 496 Q206 516 260 496M162 526 Q206 542 250 526"/>'
+  + '<circle class="region" cx="128" cy="404" r="17"/><circle class="region" cx="284" cy="404" r="17"/>'
+  + '<circle class="region" cx="158" cy="356" r="14"/><circle class="region" cx="254" cy="356" r="14"/>'
+  + '<circle class="region" cx="206" cy="340" r="13"/>'
+  /* 눈 */
+  + '<circle class="region" cx="140" cy="318" r="38"/><circle class="region" cx="272" cy="318" r="38"/>'
+  + EYES(140, 272, 318, 14)
+  + '<path class="line" d="M118 424 Q206 458 294 424"/>'
+  + '<circle class="detail" cx="186" cy="402" r="4"/><circle class="detail" cx="226" cy="402" r="4"/>'
+  + CHEEKS(116, 296, 446, 18)
+  /* 앞발·뒷발 */
+  + '<path class="region" d="M300 470 Q348 486 352 528 Q352 556 318 554 Q292 548 290 508 Q290 478 300 470 Z"/>'
+  + '<path class="line thin" d="M312 540 v-16M334 540 v-16"/>'
+  + '<ellipse class="region" cx="102" cy="560" rx="52" ry="27"/><ellipse class="region" cx="310" cy="562" rx="46" ry="25"/>'
+  + '<path class="line thin" d="M84 546 v14M112 544 v16M296 548 v14M322 548 v14"/>'
+  /* 나무 물통 */
+  + '<g transform="translate(-62 0)"><path class="region" d="M40 596 L50 532 L124 532 L134 596 Z"/>'
+  + '<ellipse class="region" cx="87" cy="532" rx="38" ry="12"/>'
+  + '<path class="line thin" d="M46 560 h82M64 534 v60M87 536 v60M110 534 v60"/>'
+  + '<path class="line" d="M50 532 Q87 488 124 532"/></g>'
+  + GRASS(372, 594, 0.85) + GRASS(196, 596, 0.8) },
+{ id:'cat', cat:'animal', name:'고양이', svg: SKY + SUN(14, 90, 0.92) + CLOUD(550, 84, 1.02) + BIRD(306, 72, 0.75)
+  + HILLS + FENCE(384)
+  /* 덤불 */
+  + '<g transform="translate(-60 0)"><path class="region" d="M-6 520 Q-14 462 34 452 Q36 414 82 422 Q104 392 138 414 Q172 402 182 440 Q214 458 196 496 Q208 530 168 540 L30 540 Q-2 540 -6 520 Z"/>'
+  + '<circle class="region" cx="62" cy="462" r="13"/><circle class="region" cx="126" cy="448" r="13"/><circle class="region" cx="94" cy="500" r="12"/></g>'
+  /* 꼬리 (앞으로 감은) */
+  + '<path class="region" d="M408 486 Q512 470 518 386 Q522 322 462 316 Q434 314 436 342 Q438 366 468 372 Q486 420 442 450 Q410 470 384 458 Z"/>'
+  + '<path class="line" d="M478 340 Q462 356 442 352M500 404 Q480 414 460 406M478 462 Q456 468 438 458"/>'
+  /* 몸통 */
+  + '<path class="region" d="M178 552 Q158 450 208 394 Q248 352 296 352 Q344 352 384 394 Q434 450 414 552 Q296 576 178 552 Z"/>'
+  + '<ellipse class="region" cx="296" cy="506" rx="68" ry="50"/>'
+  + '<path class="region" d="M234 452 Q228 514 234 550 L278 550 Q282 502 276 452 Z"/>'
+  + '<path class="region" d="M316 452 Q310 502 314 550 L358 550 Q364 514 358 452 Z"/>'
+  + '<ellipse class="region" cx="184" cy="556" rx="50" ry="27"/><ellipse class="region" cx="408" cy="556" rx="50" ry="27"/>'
+  + '<path class="line thin" d="M168 542 v14M196 540 v16M392 540 v16M420 542 v14M250 538 v13M342 538 v13"/>'
+  /* 귀 */
+  + '<path class="region" d="M204 250 L178 116 Q176 92 200 102 L292 168 Z"/>'
+  + '<path class="region" d="M388 250 L414 116 Q416 92 392 102 L300 168 Z"/>'
+  + '<path class="region" d="M216 216 L202 140 L256 178 Z"/>'
+  + '<path class="region" d="M376 216 L390 140 L336 178 Z"/>'
+  /* 머리 */
+  + '<path class="region" d="M296 156 Q392 156 404 240 L428 268 L402 288 Q398 380 296 380 Q194 380 190 288 L164 268 L188 240 Q200 156 296 156 Z"/>'
+  + '<path class="line" d="M296 162 v34M252 170 l10 30M340 170 l-10 30M192 302 l34 6M400 302 l-34 6"/>'
+  + '<path class="line thin" d="M226 248 Q248 236 270 246M322 246 Q344 236 366 248"/>'
+  + EYES(250, 342, 282, 12)
+  + '<path class="line thin" d="M232 266 l-14 -10M360 266 l14 -10"/>'
+  + '<ellipse class="region" cx="296" cy="336" rx="62" ry="44"/>'
+  + '<path class="region" d="M276 318 Q296 306 316 318 Q310 336 296 337 Q282 336 276 318 Z"/>'
+  + '<path class="line" d="M296 337 v11M296 348 Q282 364 262 356M296 348 Q310 364 330 356"/>'
+  + '<path class="line thin" d="M204 324 L136 312M208 350 L142 358M388 324 L456 312M384 350 L450 358"/>'
+  + CHEEKS(214, 378, 338, 18)
+  /* 목걸이·방울 */
+  + '<path class="region" d="M222 392 Q296 428 370 392 L370 424 Q296 458 222 424 Z"/>'
+  + '<circle class="region" cx="296" cy="448" r="24"/>'
+  + '<path class="line thin" d="M274 444 h44"/>'
+  + '<circle class="detail" cx="296" cy="456" r="5"/>'
+  /* 실뭉치 */
+  + '<path class="line" d="M512 548 Q460 508 402 524"/>'
+  + '<g transform="translate(66 0)"><circle class="region" cx="502" cy="536" r="52"/>'
+  + '<path class="line thin" d="M458 512 Q502 488 546 512M454 544 Q502 518 550 544M470 576 Q502 552 534 576M478 490 Q462 536 478 582M526 490 Q542 536 526 582"/></g>'
+  + BFLY(548, 252, 0.8) + FLOWER(-56, 552, 0.75) + GRASS(150, 592, 0.85) },
+{ id:'dog', cat:'animal', name:'강아지', svg: SKY + SUN(16, 92, 0.95) + CLOUD(552, 86, 1.05) + BIRD(320, 74, 0.75)
+  + HILLS
+  + '<g transform="translate(58 0)"><path class="region" d="M468 548 Q458 496 502 486 Q512 452 550 464 Q582 448 598 482 L600 548 Z"/>'
+  + '<circle class="region" cx="522" cy="500" r="12"/><circle class="region" cx="566" cy="512" r="11"/></g>'
+  /* 꼬리 */
+  + '<path class="region" d="M402 500 Q500 478 506 392 Q510 330 456 330 Q428 330 432 358 Q436 384 464 388 Q478 436 434 464 Q406 480 384 468 Z"/>'
+  + '<path class="region" d="M456 330 Q510 330 506 392 Q504 414 488 430 Q478 378 446 362 Q430 340 456 330 Z"/>'
+  /* 몸통 */
+  + '<path class="region" d="M180 552 Q160 450 210 396 Q250 354 296 354 Q342 354 382 396 Q432 450 412 552 Q296 576 180 552 Z"/>'
+  + '<ellipse class="region" cx="296" cy="508" rx="68" ry="50"/>'
+  + '<path class="region" d="M232 456 Q226 516 232 550 L276 550 Q280 504 274 456 Z"/>'
+  + '<ellipse class="region" cx="186" cy="556" rx="52" ry="27"/><ellipse class="region" cx="406" cy="556" rx="52" ry="27"/>'
+  + '<path class="line thin" d="M170 542 v14M198 540 v16M390 540 v16M418 542 v14M248 538 v13"/>'
+  /* 귀 */
+  + '<path class="region" d="M212 196 Q140 220 146 330 Q150 410 196 416 Q236 418 240 336 Q242 252 212 196 Z"/>'
+  + '<path class="region" d="M196 240 Q168 268 172 336 Q176 384 198 384 Q216 380 216 320 Q216 266 196 240 Z"/>'
+  + '<path class="region" d="M380 196 Q452 220 446 330 Q442 410 396 416 Q356 418 352 336 Q350 252 380 196 Z"/>'
+  + '<path class="region" d="M396 240 Q424 268 420 336 Q416 384 394 384 Q376 380 376 320 Q376 266 396 240 Z"/>'
+  /* 머리 */
+  + '<path class="region" d="M296 158 Q394 158 404 252 Q410 344 344 378 Q296 398 248 378 Q182 344 188 252 Q198 158 296 158 Z"/>'
+  + '<path class="line thin" d="M268 166 Q278 142 296 134 Q304 154 318 140 Q326 158 332 170"/>'
+  /* 눈가 얼룩 */
+  + '<path class="region" d="M322 196 Q386 186 400 246 Q404 306 356 322 Q316 330 306 282 Q300 222 322 196 Z"/>'
+  + '<path class="line thin" d="M224 250 Q246 238 268 248M326 248 Q348 238 370 250"/>'
+  + EYES(248, 350, 282, 12)
+  + '<ellipse class="region" cx="296" cy="342" rx="68" ry="48"/>'
+  + '<ellipse class="detail" cx="296" cy="322" rx="27" ry="20"/>'
+  + '<circle class="detail-white" cx="286" cy="315" r="5"/>'
+  + '<path class="line" d="M296 342 v12M296 354 Q280 372 256 362M296 354 Q312 372 336 362"/>'
+  + '<path class="region" d="M272 372 Q296 386 320 372 L314 424 Q296 440 278 424 Z"/>'
+  + '<path class="line thin" d="M296 388 v34"/>'
+  + CHEEKS(212, 380, 344, 18)
+  /* 목걸이·방울 */
+  + '<path class="region" d="M224 398 Q296 432 368 398 L368 430 Q296 462 224 430 Z"/>'
+  + '<circle class="region" cx="296" cy="454" r="23"/>'
+  + '<path class="line thin" d="M275 450 h42"/>'
+  + '<circle class="detail" cx="296" cy="462" r="5"/>'
+  /* 든 앞발 (발바닥) */
+  + '<path class="region" d="M344 466 Q400 444 420 392 L458 410 Q440 474 382 506 Z"/>'
+  + '<ellipse class="region" cx="444" cy="384" rx="43" ry="49" transform="rotate(16 444 384)"/>'
+  + '<ellipse class="region" cx="444" cy="400" rx="20" ry="16"/>'
+  + '<circle class="region" cx="417" cy="365" r="11"/><circle class="region" cx="441" cy="353" r="11"/>'
+  + '<circle class="region" cx="464" cy="361" r="11"/><circle class="region" cx="478" cy="380" r="12"/>'
+  /* 뼈다귀 */
+  + '<g transform="translate(96 548) rotate(-18)">'
+  + '<path class="region" d="M-34 -14 a17 17 0 1 1 12 -24 L34 -14 a17 17 0 1 1 12 24 a17 17 0 1 1 -12 24 L-22 14 a17 17 0 1 1 -12 -24 Z"/></g>'
+  + FLOWER(-48, 540, 0.8) + BFLY(48, 256, 0.8) + GRASS(160, 592, 0.9) + GRASS(530, 590, 0.85) },
+{ id:'elephant', cat:'animal', name:'코끼리', svg: SKY + SUN(590, 90, 0.92) + CLOUD(64, 84, 1) + BIRD(330, 72, 0.75)
+  + '<path class="region" d="M-200 454 Q-40 416 120 440 Q280 404 420 434 Q560 458 800 438 L800 600 L-200 600 Z"/>'
+  + ACACIA(28, 488, 0.9)
+  + GROUND
+  /* 꼬리 */
+  + '<path class="line" d="M132 330 Q100 420 116 496"/>'
+  + '<path class="region" d="M116 488 Q96 522 108 556 Q124 530 132 556 Q142 520 128 488 Z"/>'
+  /* 다리 */
+  + '<path class="region" d="M176 430 L176 548 Q176 566 196 566 L232 566 Q250 566 250 548 L250 430 Z"/>'
+  + '<path class="region" d="M330 430 L330 548 Q330 566 350 566 L386 566 Q404 566 404 548 L404 430 Z"/>'
+  + '<path class="line thin" d="M188 548 a12 12 0 0 1 24 0M216 548 a12 12 0 0 1 24 0M342 548 a12 12 0 0 1 24 0M370 548 a12 12 0 0 1 24 0"/>'
+  + '<path class="line thin" d="M182 486 Q212 498 244 486M336 486 Q366 498 398 486"/>'
+  /* 몸통 */
+  + '<path class="region" d="M128 360 Q122 240 238 214 Q360 190 452 232 Q522 266 516 364 Q510 452 420 468 L224 468 Q136 452 128 360 Z"/>'
+  /* 등 담요 */
+  + '<path class="region" d="M214 242 Q300 220 388 242 L398 340 Q300 364 204 340 Z"/>'
+  + '<path class="line thin" d="M222 258 Q300 238 380 258L388 324 Q300 344 214 324 Z"/>'
+  + '<path class="region" d="M262 262 L292 292 L262 322 L232 292 Z"/>'
+  + '<path class="region" d="M340 262 L370 292 L340 322 L310 292 Z"/>'
+  + '<circle class="region" cx="301" cy="292" r="14"/>'
+  + '<path class="line thin" d="M216 336 l8 22M252 346 l6 22M300 350 v22M348 346 l-6 22M386 336 l-8 22"/>'
+  /* 머리·귀 */
+  + '<circle class="region" cx="456" cy="312" r="100"/>'
+  + '<path class="region" d="M440 224 Q358 214 338 302 Q326 392 392 434 Q442 458 472 412 Q496 320 440 224 Z"/>'
+  + '<path class="region" d="M428 260 Q376 254 364 316 Q357 376 400 402 Q434 416 452 380 Q466 314 428 260 Z"/>'
+  + '<path class="line thin" d="M388 300 Q410 290 430 302M382 348 Q406 338 432 350"/>'
+  /* 코 */
+  + '<path class="region" d="M536 318 Q592 402 562 504 Q550 544 510 536 Q534 452 500 382 Q484 336 536 318 Z"/>'
+  + '<path class="line thin" d="M528 402 Q552 412 566 396M518 468 Q542 478 554 462"/>'
+  + '<path class="region" d="M500 400 Q472 444 434 452 Q462 412 466 384 Z"/>'
+  + '<path class="line thin" d="M488 272 Q502 262 516 270"/>'
+  + '<circle class="detail" cx="504" cy="294" r="11"/><circle class="detail-white" cx="507" cy="289" r="4"/>'
+  + '<path class="line thin" d="M492 278 l-10 -10"/>'
+  + CHEEKS(486, 486, 380, 14)
+  + '<path class="line thin" d="M160 420 Q186 432 210 422"/>'
+  + GRASS(52, 590, 1) + GRASS(540, 592, 0.95) + FLOWER(646, 542, 0.75) },
+{ id:'giraffe', cat:'animal', name:'기린', svg: SKY + SUN(12, 90, 0.9) + CLOUD(238, 78, 0.95) + BIRD(376, 60, 0.7)
+  + '<path class="region" d="M-200 460 Q-40 422 120 446 Q280 410 420 440 Q560 464 800 444 L800 600 L-200 600 Z"/>'
+  + ACACIA(592, 514, 0.88)
+  + GROUND
+  /* 꼬리 */
+  + '<path class="line" d="M114 418 Q78 472 84 522"/>'
+  + '<path class="region" d="M84 514 Q68 540 78 564 Q90 542 98 564 Q104 536 94 514 Z"/>'
+  /* 다리 */
+  + '<path class="region" d="M156 452 L156 556 Q156 570 172 570 L196 570 Q210 570 210 556 L210 452 Z"/>'
+  + '<path class="region" d="M322 452 L322 556 Q322 570 338 570 L362 570 Q376 570 376 556 L376 452 Z"/>'
+  + '<path class="region" d="M156 536 L210 536 L210 570 L156 570 Z"/>'
+  + '<path class="region" d="M322 536 L376 536 L376 570 L322 570 Z"/>'
+  + '<path class="region" d="M164 478 Q184 468 196 486 Q190 510 168 508 Q152 496 164 478 Z"/>'
+  + '<path class="region" d="M330 478 Q350 468 362 486 Q356 510 334 508 Q318 496 330 478 Z"/>'
+  /* 목·갈기 (몸통 뒤에서 이어져요) */
+  + '<path class="region" d="M330 400 L438 176 L498 200 L404 440 Z"/>'
+  + '<path class="region" d="M438 176 L408 182 Q416 204 398 214 Q408 236 388 248 Q400 270 378 284 Q390 306 358 320 Q372 342 342 356 Q354 380 330 392 L330 400 Z"/>'
+  + '<path class="region" d="M404 306 Q432 296 444 320 Q436 348 408 344 Q390 328 404 306 Z"/>'
+  + '<path class="region" d="M442 222 Q466 216 474 236 Q466 260 444 254 Q430 240 442 222 Z"/>'
+  /* 몸통 */
+  + '<path class="region" d="M108 452 Q96 362 186 338 Q300 314 386 352 Q440 380 428 446 Q416 500 330 506 L196 506 Q118 498 108 452 Z"/>'
+  + '<path class="region" d="M196 372 Q232 352 258 382 Q252 420 214 424 Q184 408 196 372 Z"/>'
+  + '<path class="region" d="M300 404 Q336 390 356 420 Q346 456 308 452 Q282 434 300 404 Z"/>'
+  + '<path class="region" d="M138 438 Q166 426 180 452 Q168 482 138 476 Q118 460 138 438 Z"/>'
+  /* 머리 */
+  + '<path class="region" d="M428 200 Q424 128 490 114 Q548 106 568 152 Q580 198 536 224 Q472 248 428 200 Z"/>'
+  + '<ellipse class="region" cx="528" cy="194" rx="42" ry="33" transform="rotate(16 528 194)"/>'
+  + '<path class="line" d="M458 122 L448 76M502 114 L502 64"/>'
+  + '<circle class="region" cx="446" cy="68" r="17"/><circle class="region" cx="502" cy="56" r="17"/>'
+  + '<ellipse class="region" cx="420" cy="158" rx="34" ry="18" transform="rotate(-32 420 158)"/>'
+  + '<ellipse class="region" cx="424" cy="158" rx="18" ry="9" transform="rotate(-32 424 158)"/>'
+  + '<path class="line thin" d="M466 144 Q484 134 502 144"/>'
+  + '<circle class="detail" cx="486" cy="162" r="11"/><circle class="detail-white" cx="489" cy="157" r="4"/>'
+  + '<path class="line thin" d="M472 148 l-12 -10M486 144 l-4 -14"/>'
+  + '<circle class="detail" cx="546" cy="186" r="6"/><circle class="detail" cx="522" cy="206" r="6"/>'
+  + '<path class="line" d="M506 222 Q530 234 552 220"/>'
+  + CHEEKS(456, 456, 200, 16)
+  /* 나뭇잎 한 입 */
+  + '<ellipse class="region" cx="558" cy="246" rx="24" ry="13" transform="rotate(38 558 246)"/>'
+  + '<g transform="translate(-54 0)"><path class="region" d="M-6 540 Q-12 492 30 484 Q40 452 76 464 Q104 444 126 472 Q156 482 146 518 Q156 548 118 556 L24 556 Q-4 556 -6 540 Z"/>'
+  + '<circle class="region" cx="40" cy="488" r="10"/><circle class="region" cx="94" cy="504" r="9"/><circle class="region" cx="64" cy="524" r="8"/></g>'
+  + GRASS(240, 592, 0.95) + FLOWER(488, 548, 0.75) },
+{ id:'dino', cat:'animal', name:'공룡', svg: SKY + SUN(592, 88, 0.9) + CLOUD(64, 82, 1) + BIRD(340, 70, 0.75)
+  /* 화산 */
+  + '<g transform="translate(-78 0)"><path class="region" d="M-10 470 L84 268 Q96 242 122 242 L150 242 Q176 242 188 268 L272 470 Z"/>'
+  + '<path class="region" d="M84 268 Q136 292 188 268 L172 318 Q150 296 136 330 Q120 300 100 322 Z"/>'
+  + '<path class="region" d="M128 322 Q118 390 130 448 L150 448 Q140 384 146 328 Z"/>'
+  + '<circle class="region" cx="118" cy="208" r="24"/><circle class="region" cx="152" cy="182" r="19"/>'
+  + '<circle class="region" cx="182" cy="162" r="14"/><circle class="region" cx="90" cy="186" r="15"/></g>'
+  + GROUND
+  /* 고사리 */
+  + '<g transform="translate(58 0)"><path class="region" d="M548 566 Q520 478 470 448 Q528 448 556 520 Z"/>'
+  + '<path class="region" d="M556 566 Q556 470 516 424 Q566 444 574 528 Z"/>'
+  + '<path class="region" d="M564 566 Q588 486 600 470 L600 566 Z"/>'
+  + '<path class="line thin" d="M548 548 Q530 496 500 468M560 544 Q562 490 540 452"/></g>'
+  /* 꼬리 */
+  + '<path class="region" d="M196 420 L52 516 Q36 528 54 536 L220 500 Z"/>'
+  + '<path class="region" d="M120 452 L146 420 L162 462 Z"/>'
+  + '<path class="region" d="M176 430 L206 396 L220 442 Z"/>'
+  /* 다리 */
+  + '<path class="region" d="M216 452 L216 548 Q216 566 236 566 L272 566 Q290 566 290 548 L290 452 Z"/>'
+  + '<path class="region" d="M392 452 L392 548 Q392 566 412 566 L448 566 Q466 566 466 548 L466 452 Z"/>'
+  + '<path class="line thin" d="M230 550 a11 11 0 0 1 22 0M256 550 a11 11 0 0 1 22 0M406 550 a11 11 0 0 1 22 0M432 550 a11 11 0 0 1 22 0"/>'
+  /* 등판 */
+  + '<path class="region" d="M206 330 Q206 262 248 246 Q282 268 276 338 Z"/>'
+  + '<path class="region" d="M282 306 Q290 230 336 218 Q368 246 354 320 Z"/>'
+  + '<path class="region" d="M362 306 Q378 238 420 234 Q446 266 428 330 Z"/>'
+  + '<path class="region" d="M436 330 Q458 272 492 276 Q508 306 486 352 Z"/>'
+  /* 몸통 */
+  + '<path class="region" d="M168 448 Q156 348 258 318 Q380 290 466 344 Q528 386 512 460 Q496 522 400 530 L262 530 Q180 518 168 448 Z"/>'
+  + '<path class="region" d="M262 530 Q256 452 330 428 Q416 410 462 452 Q448 522 366 530 Z"/>'
+  + '<path class="line thin" d="M286 476 Q360 498 442 474M300 508 Q364 526 430 506"/>'
+  + '<circle class="region" cx="238" cy="392" r="24"/><circle class="region" cx="452" cy="386" r="20"/>'
+  /* 머리 */
+  + '<path class="region" d="M438 396 Q458 316 528 306 Q580 306 586 352 Q588 400 534 414 Q470 426 438 396 Z"/>'
+  + '<path class="line thin" d="M494 334 Q508 324 522 332"/>'
+  + '<circle class="detail" cx="512" cy="352" r="11"/><circle class="detail-white" cx="515" cy="347" r="4"/>'
+  + '<circle class="detail" cx="562" cy="348" r="5"/>'
+  + '<path class="line" d="M506 390 Q536 408 568 388"/>'
+  + '<path class="region" d="M522 398 L536 398 L529 420 Z"/><path class="region" d="M548 394 L562 392 L555 414 Z"/>'
+  + CHEEKS(486, 486, 390, 15)
+  /* 둥지·알 */
+  + '<g transform="translate(-42 -24)"><ellipse class="region" cx="90" cy="524" rx="26" ry="33"/>'
+  + '<ellipse class="region" cx="142" cy="520" rx="26" ry="33"/>'
+  + '<circle class="region" cx="90" cy="516" r="8"/><circle class="region" cx="148" cy="512" r="8"/>'
+  + '<path class="region" d="M44 590 Q52 540 118 536 Q184 540 192 590 Q118 606 44 590 Z"/>'
+  + '<path class="line thin" d="M62 566 Q118 584 174 566M76 552 l16 12M118 550 v16M160 552 l-16 12"/></g>'
+  + GRASS(320, 592, 0.9) + FLOWER(512, 548, 0.7) },
+{ id:'fish', cat:'animal', name:'물고기', svg: SKY
+  /* 물결·방울 */
+  + '<path class="line thin" d="M-200 72 Q-125 48 -50 72 Q25 96 100 72 Q175 48 250 72 Q325 96 400 72 Q475 48 550 72 Q625 96 800 68"/>'
+  + '<circle class="region" cx="2" cy="136" r="26"/><circle class="region" cx="80" cy="92" r="17"/>'
+  + '<circle class="region" cx="636" cy="92" r="20"/><circle class="region" cx="652" cy="268" r="16"/>'
+  + '<circle class="region" cx="500" cy="80" r="14"/><circle class="region" cx="196" cy="144" r="13"/>'
+  + '<circle class="detail-white" cx="-6" cy="128" r="6"/><circle class="detail-white" cx="628" cy="84" r="5"/>'
+  /* 모래 */
+  + '<path class="region" d="M-200 544 Q-40 508 120 534 Q280 504 420 534 Q580 562 800 540 L800 600 L-200 600 Z"/>'
+  /* 해초 */
+  + '<path class="region" d="M-40 600 Q-58 486 -30 402 Q-4 486 -8 600 Z"/>'
+  + '<path class="region" d="M42 600 Q34 512 60 448 Q78 520 70 600 Z"/>'
+  + '<path class="region" d="M600 600 Q586 500 614 424 Q636 504 630 600 Z"/>'
+  /* 산호 */
+  + '<g transform="translate(-44 0)"><path class="region" d="M150 600 L156 528 Q128 512 132 478 Q134 450 162 452 Q168 420 196 424 Q220 428 214 458 Q242 458 240 488 Q238 516 208 524 L214 600 Z"/>'
+  + '<circle class="region" cx="168" cy="500" r="12"/><circle class="region" cx="204" cy="478" r="11"/></g>'
+  + '<g transform="translate(66 0)"><path class="region" d="M428 600 L434 540 Q410 526 416 500 Q420 476 444 480 Q452 454 476 460 Q496 466 490 492 Q514 496 508 522 Q502 544 474 548 L478 600 Z"/></g>'
+  /* 조개·불가사리 */
+  + '<g transform="translate(-28 0)"><path class="region" d="M252 586 Q252 540 296 538 Q340 540 340 586 Q296 600 252 586 Z"/>'
+  + '<path class="line thin" d="M272 584 Q276 558 288 546M296 586 V544M320 584 Q316 558 304 546"/></g>'
+  + STAR(438, 572, 30)
+  + '<circle class="detail" cx="438" cy="572" r="4"/><circle class="detail" cx="438" cy="552" r="4"/>'
+  + '<circle class="detail" cx="420" cy="580" r="4"/><circle class="detail" cx="456" cy="580" r="4"/>'
+  /* 작은 물고기 친구 (큰 물고기와 겹치지 않게 양쪽으로) */
+  + '<g transform="translate(-8 224)">'
+  + '<path class="region" d="M-34 0 L-66 -26 Q-76 -32 -72 -16 L-66 0 L-72 16 Q-76 32 -66 26 Z"/>'
+  + '<path class="region" d="M-40 0 Q-6 -34 40 -22 Q66 -12 66 0 Q66 12 40 22 Q-6 34 -40 0 Z"/>'
+  + '<path class="line thin" d="M-6 -26 Q-16 0 -6 26"/>'
+  + '<circle class="detail" cx="40" cy="-6" r="6"/>'
+  + '<path class="line thin" d="M48 8 Q58 12 64 6"/></g>'
+  + '<g transform="translate(600 158) scale(-0.78 0.78)">'
+  + '<path class="region" d="M-34 0 L-66 -26 Q-76 -32 -72 -16 L-66 0 L-72 16 Q-76 32 -66 26 Z"/>'
+  + '<path class="region" d="M-40 0 Q-6 -34 40 -22 Q66 -12 66 0 Q66 12 40 22 Q-6 34 -40 0 Z"/>'
+  + '<path class="line thin" d="M-6 -26 Q-16 0 -6 26"/>'
+  + '<circle class="detail" cx="40" cy="-6" r="6"/>'
+  + '<path class="line thin" d="M48 8 Q58 12 64 6"/></g>'
+  /* 큰 물고기 꼬리·지느러미 */
+  + '<path class="region" d="M204 300 L96 196 Q76 178 80 210 L94 300 L80 390 Q76 422 96 404 Z"/>'
+  + '<path class="line thin" d="M188 300 L108 232M192 316 L112 368"/>'
+  + '<path class="region" d="M272 208 Q330 128 424 172 Q352 192 306 232 Z"/>'
+  + '<path class="line thin" d="M316 196 Q352 168 392 178"/>'
+  + '<path class="region" d="M300 396 Q352 468 434 438 Q364 416 330 376 Z"/>'
+  /* 몸통 */
+  + '<path class="region" d="M176 300 Q250 182 408 196 Q512 208 540 300 Q512 392 408 404 Q250 418 176 300 Z"/>'
+  /* 줄무늬 띠 */
+  + '<path class="region" d="M258 222 Q226 300 258 378 L312 392 Q282 300 312 208 Z"/>'
+  + '<path class="region" d="M378 200 Q350 300 378 400 L428 392 Q402 300 428 208 Z"/>'
+  /* 비늘 무늬 */
+  + '<path class="line thin" d="M196 262 a24 24 0 0 1 40 0M196 312 a24 24 0 0 1 40 0M322 252 a22 22 0 0 1 38 0M322 306 a22 22 0 0 1 38 0M322 356 a22 22 0 0 1 38 0M196 362 a24 24 0 0 1 40 0"/>'
+  /* 가슴지느러미 */
+  + '<path class="region" d="M330 330 Q392 318 410 364 Q378 404 332 388 Q312 360 330 330 Z"/>'
+  + '<path class="line thin" d="M340 348 Q368 344 390 362"/>'
+  /* 얼굴 */
+  + '<path class="line" d="M452 222 Q428 300 452 378"/>'
+  + '<path class="line thin" d="M448 252 Q466 240 484 250"/>'
+  + '<circle class="detail" cx="470" cy="278" r="14"/><circle class="detail-white" cx="475" cy="272" r="5"/>'
+  + '<path class="line thin" d="M452 262 l-14 -10"/>'
+  + '<path class="region" d="M500 326 Q532 308 546 332 Q532 358 500 348 Q486 336 500 326 Z"/>'
+  + '<path class="line thin" d="M502 337 H540"/>'
+  + CHEEKS(452, 452, 340, 18) },
+{ id:'butterfly', cat:'animal', name:'나비', svg: SKY + SUN(6, 90, 0.92) + CLOUD(588, 84, 1.0) + BIRD(306, 70, 0.72)
+  + HILLS
+  /* 벌 */
+  + '<g transform="translate(612 262)">'
+  + '<ellipse class="region" cx="-14" cy="-30" rx="22" ry="14" transform="rotate(-30 -14 -30)"/>'
+  + '<ellipse class="region" cx="16" cy="-30" rx="22" ry="14" transform="rotate(30 16 -30)"/>'
+  + '<ellipse class="region" cx="0" cy="4" rx="30" ry="36"/>'
+  + '<path class="line" d="M-28 -8 Q0 4 28 -8M-26 18 Q0 30 26 18"/>'
+  + '<circle class="detail" cx="-10" cy="-16" r="4"/><circle class="detail" cx="10" cy="-16" r="4"/>'
+  + '<path class="line thin" d="M-7 28 Q0 34 7 28"/></g>'
+  /* 날개 */
+  + '<path class="region" d="M294 272 Q196 124 102 140 Q28 154 40 248 Q50 340 158 356 Q252 368 294 322 Z"/>'
+  + '<path class="region" d="M306 272 Q404 124 498 140 Q572 154 560 248 Q550 340 442 356 Q348 368 306 322 Z"/>'
+  + '<path class="region" d="M292 338 Q186 330 128 396 Q84 448 128 500 Q176 552 248 512 Q296 482 296 420 Z"/>'
+  + '<path class="region" d="M308 338 Q414 330 472 396 Q516 448 472 500 Q424 552 352 512 Q304 482 304 420 Z"/>'
+  /* 날개 무늬 */
+  + '<path class="region" d="M272 278 Q200 176 128 188 Q82 198 90 258 Q98 316 172 324 Q240 330 272 300 Z"/>'
+  + '<path class="region" d="M328 278 Q400 176 472 188 Q518 198 510 258 Q502 316 428 324 Q360 330 328 300 Z"/>'
+  + '<circle class="region" cx="158" cy="238" r="34"/><circle class="region" cx="442" cy="238" r="34"/>'
+  + '<circle class="region" cx="158" cy="238" r="16"/><circle class="region" cx="442" cy="238" r="16"/>'
+  + '<circle class="region" cx="196" cy="436" r="27"/><circle class="region" cx="404" cy="436" r="27"/>'
+  + '<circle class="region" cx="196" cy="436" r="12"/><circle class="region" cx="404" cy="436" r="12"/>'
+  + '<circle class="region" cx="86" cy="300" r="15"/><circle class="region" cx="514" cy="300" r="15"/>'
+  + '<circle class="region" cx="140" cy="488" r="14"/><circle class="region" cx="460" cy="488" r="14"/>'
+  /* 몸통 */
+  + '<ellipse class="region" cx="300" cy="364" rx="44" ry="128"/>'
+  + '<path class="line thin" d="M260 318 Q300 340 340 318M258 384 Q300 406 342 384M266 448 Q300 466 334 448"/>'
+  + '<path class="region" d="M262 272 Q300 244 338 272 Q330 300 300 302 Q270 300 262 272 Z"/>'
+  /* 머리·더듬이 */
+  + '<path class="line" d="M280 158 Q244 92 192 78M320 158 Q356 92 408 78"/>'
+  + '<circle class="region" cx="184" cy="76" r="18"/><circle class="region" cx="416" cy="76" r="18"/>'
+  + '<circle class="region" cx="300" cy="196" r="56"/>'
+  + '<path class="line thin" d="M262 182 Q274 174 286 181M314 181 Q326 174 338 182"/>'
+  + EYES(280, 320, 196, 8)
+  + '<path class="line" d="M284 222 Q300 236 316 222"/>'
+  + CHEEKS(258, 342, 220, 13)
+  + '<path class="line thin" d="M264 330 l-34 22M336 330 l34 22M262 410 l-38 14M338 410 l38 14"/>'
+  + FLOWER(2, 530, 1) + FLOWER(598, 530, 1) + GRASS(140, 592, 0.9) + GRASS(460, 592, 0.9) },
+{ id:'panda', cat:'animal', name:'판다', svg: SKY + SUN(0, 84, 0.9) + CLOUD(300, 78, 0.95) + BIRD(566, 72, 0.72)
+  + '<path class="region" d="M-200 486 Q-40 448 120 472 Q280 436 420 464 Q580 488 800 466 L800 600 L-200 600 Z"/>'
+  /* 대나무 숲 */
+  + '<g transform="translate(-58 0)"><rect class="region" x="36" y="150" width="34" height="420" rx="14"/>'
+  + '<path class="line thin" d="M36 262 h34M36 380 h34M36 492 h34"/>'
+  + '<ellipse class="region" cx="86" cy="188" rx="42" ry="16" transform="rotate(-30 86 188)"/>'
+  + '<ellipse class="region" cx="8" cy="300" rx="42" ry="16" transform="rotate(28 8 300)"/>'
+  + '<rect class="region" x="96" y="216" width="28" height="354" rx="12"/>'
+  + '<path class="line thin" d="M96 322 h28M96 436 h28"/>'
+  + '<ellipse class="region" cx="156" cy="262" rx="40" ry="15" transform="rotate(-26 156 262)"/></g>'
+  + '<g transform="translate(58 0)"><rect class="region" x="524" y="138" width="36" height="432" rx="15"/>'
+  + '<path class="line thin" d="M524 256 h36M524 378 h36M524 494 h36"/>'
+  + '<ellipse class="region" cx="490" cy="180" rx="44" ry="17" transform="rotate(28 490 180)"/>'
+  + '<ellipse class="region" cx="586" cy="300" rx="42" ry="16" transform="rotate(-26 586 300)"/>'
+  + '<rect class="region" x="470" y="232" width="27" height="338" rx="12"/>'
+  + '<path class="line thin" d="M470 340 h27M470 452 h27"/></g>'
+  + GROUND
+  /* 바위 */
+  + '<g transform="translate(76 0)"><path class="region" d="M420 586 Q424 538 474 534 Q524 538 528 586 Q474 600 420 586 Z"/>'
+  + '<path class="line thin" d="M448 556 Q474 546 500 556"/></g>'
+  /* 몸통 */
+  + '<path class="region" d="M164 552 Q144 446 198 392 Q240 350 292 350 Q344 350 386 392 Q440 446 420 552 Q292 578 164 552 Z"/>'
+  + '<ellipse class="region" cx="292" cy="492" rx="74" ry="62"/>'
+  /* 다리·발바닥 */
+  + '<ellipse class="region" cx="176" cy="556" rx="56" ry="30"/><ellipse class="region" cx="408" cy="556" rx="56" ry="30"/>'
+  + '<ellipse class="region" cx="176" cy="558" rx="25" ry="14"/><ellipse class="region" cx="408" cy="558" rx="25" ry="14"/>'
+  + '<circle class="region" cx="146" cy="542" r="11"/><circle class="region" cx="176" cy="538" r="11"/><circle class="region" cx="206" cy="542" r="11"/>'
+  + '<circle class="region" cx="378" cy="542" r="11"/><circle class="region" cx="408" cy="538" r="11"/><circle class="region" cx="438" cy="542" r="11"/>'
+  /* 귀·머리 */
+  + '<circle class="region" cx="184" cy="182" r="52"/><circle class="region" cx="400" cy="182" r="52"/>'
+  + '<circle class="region" cx="184" cy="182" r="25"/><circle class="region" cx="400" cy="182" r="25"/>'
+  + '<path class="region" d="M292 150 Q398 150 406 252 Q410 352 330 384 Q292 398 254 384 Q174 352 178 252 Q186 150 292 150 Z"/>'
+  + '<ellipse class="region" cx="234" cy="276" rx="36" ry="50" transform="rotate(-18 234 276)"/>'
+  + '<ellipse class="region" cx="350" cy="276" rx="36" ry="50" transform="rotate(18 350 276)"/>'
+  + EYES(238, 346, 272, 11)
+  + '<ellipse class="region" cx="292" cy="348" rx="64" ry="46"/>'
+  + '<ellipse class="detail" cx="292" cy="330" rx="23" ry="16"/>'
+  + '<path class="line" d="M292 346 v11M292 357 Q278 372 260 364M292 357 Q306 372 324 364"/>'
+  + CHEEKS(206, 378, 344, 18)
+  /* 대나무 줄기 안기 */
+  + '<ellipse class="region" cx="192" cy="394" rx="38" ry="14" transform="rotate(-34 192 394)"/>'
+  + '<ellipse class="region" cx="264" cy="380" rx="36" ry="14" transform="rotate(24 264 380)"/>'
+  + '<rect class="region" x="202" y="392" width="44" height="172" rx="18" transform="rotate(24 224 478)"/>'
+  + '<path class="line thin" d="M192 450 l58 24M220 512 l58 24"/>'
+  /* 팔 */
+  + '<path class="region" d="M196 402 Q146 452 168 512 Q182 544 216 532 Q238 500 226 448 Q218 408 196 402 Z"/>'
+  + '<path class="region" d="M388 402 Q438 452 416 512 Q402 544 368 532 Q346 500 358 448 Q366 408 388 402 Z"/>'
+  + '<path class="line thin" d="M186 516 q10 8 22 4M398 516 q-10 8 -22 4"/>'
+  + FLOWER(-34, 548, 0.7) + GRASS(468, 592, 0.9) }
+];
+
+/* 그림판은 800x600 가로 비율이에요. 장면은 찌그러뜨리지 않고 가운데에 놓고,
+   배경(하늘·언덕·울타리)은 양옆까지 이어지게 그렸습니다. */
+function artSVG(p) { return '<g transform="translate(100 0)">' + p.svg + '</g>'; }
+
+var COLORS = [
+  ['#ef476f','분홍색'], ['#ff5d5d','빨간색'], ['#ff8c42','주황색'], ['#ffd60a','노란색'],
+  ['#8ac926','연두색'], ['#06a77d','초록색'], ['#38b6c9','하늘색'], ['#118ab2','파란색'],
+  ['#4361ee','진한 파란색'], ['#7b5ea7','보라색'], ['#c77dbb','연보라색'], ['#ff9ebb','연분홍색'],
+  ['#ffcf9e','살구색'], ['#b07d4f','갈색'], ['#6f4e37','진한 갈색'], ['#9aa5b1','회색'],
+  ['#2e2a26','검은색'], ['#ffffff','흰색']
+];
+var SIZES = [
+  { v: 12, label: '가늘게', dot: 8 },
+  { v: 26, label: '보통', dot: 15 },
+  { v: 46, label: '굵게', dot: 23 },
+  { v: 72, label: '왕굵게', dot: 30 }
+];
+var HINTS = {
+  brush: '손가락으로 슥슥 칠해 보세요',
+  fill: '칠하고 싶은 곳을 톡 눌러 보세요',
+  eraser: '지우고 싶은 곳을 문질러 보세요'
+};
+
+var $ = function (id) { return document.getElementById(id); };
+var homeEl = $('home'), paintEl = $('paint'), gridEl = $('grid');
+var stageEl = $('stage'), canvas = $('paintCanvas'), ctx = canvas.getContext('2d');
+var svgBottom = $('svgBottom'), svgTop = $('svgTop');
+var cursorEl = $('brushCursor'), stickerEl = $('sticker'), confettiEl = $('confetti');
+var undoBtn = $('undoBtn'), toastEl = $('toast');
+
+var state = {
+  pic: null, color: COLORS[0][0], colorName: COLORS[0][1],
+  mode: 'brush', size: SIZES[1].v, drawing: false, last: null, pointerId: null
+};
+/* 그림별 진행(채우기 색·붓으로 칠한 그림·완성 별)은 기기에 저장해서
+   앱을 닫았다 같은 기기·같은 주소로 다시 열어도 그대로 이어집니다. */
+var progress = {}; /* id -> { fills:{}, canvas, undo:[], done, started, brushData } */
+function progFor(id) {
+  if (!progress[id]) {
+    var c = document.createElement('canvas'); c.width = 1200; c.height = 900;
+    progress[id] = {
+      fills: {}, canvas: c, undo: [], done: false, started: false,
+      brushData: null, brushPending: false, needsPersist: false, loadToken: 0
+    };
+  }
+  return progress[id];
+}
+
+/* ---------- 기기 저장 (localStorage) ---------- */
+var STORAGE_PREFIX = 'drawing-colors:v1:';
+var persistTimer = null, pendingPersistId = null, storageWarned = false;
+var storeCanvas = document.createElement('canvas');
+
+/* 붓 그림을 저장용 크기로 줄여 PNG로 바꿉니다. 아무것도 안 칠했으면 blank. */
+function encodeBrush(prog, w, h) {
+  storeCanvas.width = w; storeCanvas.height = h;
+  var c = storeCanvas.getContext('2d');
+  c.clearRect(0, 0, w, h);
+  c.drawImage(prog.canvas, 0, 0, w, h);
+  var data;
+  try { data = c.getImageData(0, 0, w, h).data; }
+  catch (e) { return { blank: false, data: null }; }
+  var blank = true;
+  for (var i = 3; i < data.length; i += 16) {
+    if (data[i] !== 0) { blank = false; break; }
+  }
+  if (blank) return { blank: true, data: null };
+  return { blank: false, data: storeCanvas.toDataURL('image/png') };
+}
+function writeEntry(id, prog, brushData) {
+  localStorage.setItem(STORAGE_PREFIX + id, JSON.stringify({
+    v: 1, fills: prog.fills, brush: brushData,
+    done: !!prog.done, started: !!prog.started, updated: Date.now()
+  }));
+}
+/* 그림 하나의 진행을 기기에 저장합니다. 깨끗한 그림은 저장 기록 자체를 지웁니다.
+   호출 전에 prog.canvas가 최신 상태여야 합니다(현재 그림은 saveCurrentCanvas로 맞춤). */
+function persist(id) {
+  var prog = progFor(id);
+  if (prog.brushPending) {
+    /* 저장된 붓 그림을 아직 불러오는 중이면 옛 그림을 지우지 않고,
+       다 불러온 뒤 합쳐서 다시 저장합니다. */
+    prog.started = prog.started || !!prog.brushData ||
+      Object.keys(prog.fills).length > 0 || prog.done;
+    prog.needsPersist = true;
+    try { writeEntry(id, prog, prog.brushData); } catch (e) { /* 무시 */ }
+    return;
+  }
+  var enc = encodeBrush(prog, 800, 600);
+  prog.started = Object.keys(prog.fills).length > 0 || !enc.blank || prog.done;
+  if (!prog.started) {
+    prog.brushData = null;
+    try { localStorage.removeItem(STORAGE_PREFIX + id); } catch (e) { /* 무시 */ }
+    return;
+  }
+  var brush = enc.data;
+  if (brush && brush.length > 420000) {
+    var smaller = encodeBrush(prog, 600, 450);
+    if (smaller.data) brush = smaller.data;
+  }
+  try {
+    writeEntry(id, prog, brush);
+    prog.brushData = brush;
+  } catch (e1) {
+    /* 저장 공간이 부족하면 붓 그림을 더 줄여서, 그래도 안 되면
+       채우기 색과 완성 별이라도 남깁니다. */
+    try {
+      var small = encodeBrush(prog, 520, 390);
+      writeEntry(id, prog, small.data);
+      prog.brushData = small.data;
+    } catch (e2) {
+      try { writeEntry(id, prog, null); prog.brushData = null; } catch (e3) { /* 무시 */ }
+      if (!storageWarned) {
+        storageWarned = true;
+        toast('기기 저장 공간이 부족해요. 완성 그림은 저장하기로 남겨 주세요.');
+      }
+    }
+  }
+}
+/* 칠하는 동안 매번 저장하지 않고 잠깐 모았다가 저장합니다. */
+function persistSoon(id) {
+  pendingPersistId = id;
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(flushPersist, 400);
+}
+function flushPersist() {
+  clearTimeout(persistTimer); persistTimer = null;
+  if (!pendingPersistId) return;
+  var id = pendingPersistId; pendingPersistId = null;
+  if (state.pic && state.pic.id === id) saveCurrentCanvas();
+  persist(id);
+}
+/* 저장해 둔 진행을 그림마다 불러옵니다. */
+function loadProgress() {
+  PICTURES.forEach(function (p) {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_PREFIX + p.id); } catch (e) { /* 무시 */ }
+    if (!raw) return;
+    var saved;
+    try { saved = JSON.parse(raw); } catch (e) { return; }
+    if (!saved || typeof saved !== 'object') return;
+    var prog = progFor(p.id);
+    if (saved.fills && typeof saved.fills === 'object') {
+      Object.keys(saved.fills).forEach(function (k) {
+        var color = saved.fills[k];
+        if (/^\d+$/.test(k) && typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) {
+          prog.fills[k] = color;
+        }
+      });
+    }
+    prog.done = !!saved.done;
+    if (typeof saved.brush === 'string' && saved.brush.indexOf('data:image/') === 0) {
+      prog.brushData = saved.brush;
+      prog.brushPending = true;
+      var token = ++prog.loadToken;
+      var img = new Image();
+      img.onload = function () {
+        prog.brushPending = false;
+        if (token !== prog.loadToken) {
+          /* 불러오는 사이 '처음부터'로 지웠으면 옛 그림을 되살리지 않습니다. */
+          if (prog.needsPersist) { prog.needsPersist = false; persist(p.id); }
+          return;
+        }
+        var c = prog.canvas.getContext('2d');
+        c.save();
+        c.globalCompositeOperation = 'destination-over';
+        c.drawImage(img, 0, 0, 1200, 900);
+        c.restore();
+        if (state.pic && state.pic.id === p.id) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-over';
+          ctx.drawImage(img, 0, 0, 1200, 900);
+          ctx.restore();
+        }
+        if (prog.needsPersist) { prog.needsPersist = false; persist(p.id); }
+      };
+      img.onerror = function () {
+        prog.brushPending = false;
+        if (token === prog.loadToken) prog.brushData = null;
+        if (prog.needsPersist) { prog.needsPersist = false; persist(p.id); }
+      };
+      img.src = saved.brush;
+    }
+    prog.started = !!saved.started || prog.done || !!prog.brushData ||
+      Object.keys(prog.fills).length > 0;
+  });
+}
+var toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+}
+
+/* ---------- 그림 고르기 ---------- */
+function renderGrid(cat) {
+  gridEl.innerHTML = '';
+  PICTURES.forEach(function (p) {
+    if (cat !== 'all' && p.cat !== cat) return;
+    var prog = progress[p.id];
+    var isDone = !!(prog && prog.done);
+    var isStarted = !!(prog && (prog.started || prog.done));
+    var btn = document.createElement('button');
+    btn.className = 'card' + (isDone ? ' is-done' : isStarted ? ' is-started' : '');
+    btn.setAttribute('aria-label', p.name + ' 색칠하기' +
+      (isDone ? ', 완성한 그림' : isStarted ? ', 칠하다 만 그림' : ''));
+    var star = isDone ? '<span class="done-star" aria-hidden="true">★</span>' : '';
+    var status = isDone ? '<span class="badge status done">★ 완성했어요</span>'
+      : isStarted ? '<span class="badge status doing">🖍️ 칠하는 중</span>' : '';
+    /* 칠하다 만 그림은 목록에서도 칠한 색이 그대로 보여요 */
+    var thumbLayers = '';
+    if (isStarted && prog.brushData) {
+      thumbLayers = '<img class="thumb-layer" alt="" src="' + prog.brushData + '">'
+        + '<svg class="art thumb-layer lines-only" viewBox="0 0 800 600" aria-hidden="true">'
+        + artSVG(p) + '</svg>';
+    }
+    btn.innerHTML = star
+      + '<span class="thumb"><svg class="art" viewBox="0 0 800 600" aria-hidden="true">' + artSVG(p) + '</svg>'
+      + thumbLayers + '</span>'
+      + '<span class="name">' + p.name + '</span>'
+      + '<span class="badges"><span class="badge' + (p.cat === 'animal' ? ' animal' : '') + '">'
+      + (p.cat === 'animal' ? '동물' : '동화') + '</span>' + status + '</span>';
+    if (isStarted && prog.fills) {
+      var baseSvg = btn.querySelector('.thumb > svg');
+      if (baseSvg) {
+        baseSvg.querySelectorAll('.region').forEach(function (r, i) {
+          if (prog.fills[i]) r.style.fill = prog.fills[i];
+        });
+      }
+    }
+    btn.addEventListener('click', function () { openPicture(p); });
+    gridEl.appendChild(btn);
+  });
+}
+document.querySelectorAll('.tab').forEach(function (tab) {
+  tab.addEventListener('click', function () {
+    document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-pressed', t === tab ? 'true' : 'false'); });
+    renderGrid(tab.getAttribute('data-cat'));
+  });
+});
+
+/* ---------- 색상 / 붓 크기 버튼 ---------- */
+var colorsEl = $('colors');
+COLORS.forEach(function (c, i) {
+  var b = document.createElement('button');
+  b.className = 'swatch';
+  b.style.background = c[0];
+  b.setAttribute('aria-label', c[1]);
+  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+  b.addEventListener('click', function () { selectColor(c[0], c[1], b); });
+  colorsEl.appendChild(b);
+});
+function selectColor(hex, name, btn) {
+  state.color = hex; state.colorName = name;
+  document.documentElement.style.setProperty('--sel', hex);
+  $('selName').textContent = name;
+  colorsEl.querySelectorAll('.swatch').forEach(function (s) { s.setAttribute('aria-pressed', s === btn ? 'true' : 'false'); });
+  if (state.mode === 'eraser') setMode('brush');
+}
+var sizesEl = $('sizes');
+SIZES.forEach(function (s, i) {
+  var b = document.createElement('button');
+  b.className = 'size-btn';
+  b.setAttribute('aria-label', '붓 크기 ' + s.label);
+  b.setAttribute('aria-pressed', i === 1 ? 'true' : 'false');
+  b.innerHTML = '<span class="dot" style="width:' + s.dot + 'px;height:' + s.dot + 'px"></span>' + s.label;
+  b.addEventListener('click', function () {
+    state.size = s.v;
+    sizesEl.querySelectorAll('.size-btn').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    if (state.mode === 'fill') setMode('brush');
+  });
+  sizesEl.appendChild(b);
+});
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false');
+  });
+  $('hint').textContent = HINTS[mode];
+  cursorEl.style.display = 'none';
+}
+document.querySelectorAll('.mode-btn').forEach(function (b) {
+  b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
+});
+
+/* ---------- 그림 열기 / 닫기 ---------- */
+function saveCurrentCanvas() {
+  if (!state.pic) return;
+  var p = progFor(state.pic.id);
+  var c = p.canvas.getContext('2d');
+  c.clearRect(0, 0, 1200, 900);
+  c.drawImage(canvas, 0, 0);
+}
+/* 맨 위 선 레이어: 뒤에 있는 도형의 선이 앞에 있는 주인공(사람·동물)의
+   실루엣을 가로지르지 않도록, 각 도형의 선에서 그보다 앞에 그려진
+   영역(region)에 가려지는 부분을 마스크로 지웁니다.
+   덕분에 집·울타리·언덕 같은 배경 선은 주인공 뒤에서 끊기고,
+   주인공이 가장 앞에 있는 것처럼 보입니다. */
+var topCache = {};
+function transformMatrix(str) {
+  var m = new DOMMatrix();
+  if (!str) return m;
+  var re = /(translate|scale|rotate|matrix)\(([^)]*)\)/g, t;
+  while ((t = re.exec(str))) {
+    var v = t[2].split(/[\s,]+/).filter(Boolean).map(Number);
+    if (t[1] === 'translate') m = m.multiply(new DOMMatrix().translate(v[0] || 0, v[1] || 0));
+    else if (t[1] === 'scale') m = m.multiply(new DOMMatrix().scale(v[0], v.length > 1 ? v[1] : v[0]));
+    else if (t[1] === 'matrix') m = m.multiply(new DOMMatrix(v));
+    else if (t[1] === 'rotate') {
+      var a = (v[0] || 0) * Math.PI / 180, cx = v[1] || 0, cy = v[2] || 0;
+      var cos = Math.cos(a), sin = Math.sin(a);
+      m = m.multiply(new DOMMatrix([cos, sin, -sin, cos,
+        cx - cx * cos + cy * sin, cy - cx * sin - cy * cos]));
+    }
+  }
+  return m;
+}
+function cumulativeMatrix(el) {
+  var chain = [], node = el;
+  while (node && node !== svgTop) { chain.unshift(node); node = node.parentNode; }
+  var m = new DOMMatrix();
+  chain.forEach(function (n) {
+    if (n.getAttribute) m = m.multiply(transformMatrix(n.getAttribute('transform')));
+  });
+  return m;
+}
+function matrixAttr(m) {
+  var r = function (n) { return Math.round(n * 10000) / 10000; };
+  return 'matrix(' + [m.a, m.b, m.c, m.d, m.e, m.f].map(r).join(' ') + ')';
+}
+function buildTopLayer(p) {
+  if (topCache[p.id]) { svgTop.innerHTML = topCache[p.id]; return; }
+  svgTop.innerHTML = artSVG(p);
+  var shapes = Array.prototype.slice.call(
+    svgTop.querySelectorAll('path,circle,ellipse,rect,polygon,line,polyline'));
+  var infos = shapes.map(function (el) {
+    var m = cumulativeMatrix(el);
+    var bb = { x: 0, y: 0, width: 0, height: 0 };
+    try { bb = el.getBBox(); } catch (e) { /* 측정 불가 도형은 가림 계산에서 제외 */ }
+    var xs = [], ys = [];
+    [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height],
+     [bb.x + bb.width, bb.y + bb.height]].forEach(function (pt) {
+      xs.push(m.a * pt[0] + m.c * pt[1] + m.e);
+      ys.push(m.b * pt[0] + m.d * pt[1] + m.f);
+    });
+    var pad = 10;
+    return {
+      el: el, m: m,
+      box: { x1: Math.min.apply(null, xs) - pad, y1: Math.min.apply(null, ys) - pad,
+             x2: Math.max.apply(null, xs) + pad, y2: Math.max.apply(null, ys) + pad },
+      region: el.classList.contains('region'),
+      invisible: el.classList.contains('region') && el.classList.contains('no-stroke')
+    };
+  });
+  var NS = 'http://www.w3.org/2000/svg';
+  var defs = document.createElementNS(NS, 'defs');
+  var frag = document.createDocumentFragment();
+  infos.forEach(function (info, i) {
+    var clone = info.el.cloneNode(false);
+    clone.removeAttribute('transform');
+    if (!info.m.isIdentity) clone.setAttribute('transform', matrixAttr(info.m));
+    if (info.region) clone.style.fill = 'none';
+    var maskers = [];
+    if (!info.invisible) {
+      for (var j = i + 1; j < infos.length; j++) {
+        var o = infos[j];
+        if (!o.region) continue;
+        if (o.box.x1 < info.box.x2 && o.box.x2 > info.box.x1 &&
+            o.box.y1 < info.box.y2 && o.box.y2 > info.box.y1) maskers.push(o);
+      }
+    }
+    if (!maskers.length) { frag.appendChild(clone); return; }
+    var mask = document.createElementNS(NS, 'mask');
+    var id = 'occ-' + p.id + '-' + i;
+    mask.setAttribute('id', id);
+    mask.setAttribute('maskUnits', 'userSpaceOnUse');
+    mask.setAttribute('x', info.box.x1); mask.setAttribute('y', info.box.y1);
+    mask.setAttribute('width', info.box.x2 - info.box.x1);
+    mask.setAttribute('height', info.box.y2 - info.box.y1);
+    var bg = document.createElementNS(NS, 'rect');
+    bg.setAttribute('x', info.box.x1); bg.setAttribute('y', info.box.y1);
+    bg.setAttribute('width', info.box.x2 - info.box.x1);
+    bg.setAttribute('height', info.box.y2 - info.box.y1);
+    bg.setAttribute('fill', '#ffffff');
+    mask.appendChild(bg);
+    maskers.forEach(function (o) {
+      var cut = o.el.cloneNode(false);
+      cut.removeAttribute('class');
+      cut.removeAttribute('style');
+      cut.removeAttribute('transform');
+      if (!o.m.isIdentity) cut.setAttribute('transform', matrixAttr(o.m));
+      cut.setAttribute('fill', '#000000');
+      cut.setAttribute('stroke', 'none');
+      mask.appendChild(cut);
+    });
+    defs.appendChild(mask);
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('mask', 'url(#' + id + ')');
+    g.appendChild(clone);
+    frag.appendChild(g);
+  });
+  svgTop.innerHTML = '';
+  svgTop.appendChild(defs);
+  svgTop.appendChild(frag);
+  topCache[p.id] = svgTop.innerHTML;
+}
+function openPicture(p) {
+  var prevId = state.pic ? state.pic.id : null;
+  saveCurrentCanvas();
+  if (prevId && prevId !== p.id) persist(prevId);
+  state.pic = p;
+  var prog = progFor(p.id);
+  svgBottom.innerHTML = artSVG(p);
+  var regions = svgBottom.querySelectorAll('.region');
+  regions.forEach(function (r, i) {
+    r.setAttribute('data-i', i);
+    if (prog.fills[i]) r.style.fill = prog.fills[i];
+  });
+  ctx.clearRect(0, 0, 1200, 900);
+  ctx.drawImage(prog.canvas, 0, 0);
+  $('paintName').textContent = p.name;
+  stickerEl.classList.toggle('show', !!prog.done);
+  confettiEl.innerHTML = '';
+  updateUndo();
+  homeEl.hidden = true;
+  paintEl.hidden = false;
+  buildTopLayer(p);
+  refreshExportImages();
+  fitStage();
+  requestAnimationFrame(fitStage);
+}
+function goHome() {
+  saveCurrentCanvas();
+  if (state.pic) persist(state.pic.id);
+  paintEl.hidden = true;
+  homeEl.hidden = false;
+  var active = document.querySelector('.tab[aria-pressed="true"]');
+  renderGrid(active ? active.getAttribute('data-cat') : 'all');
+}
+$('backBtn').addEventListener('click', goHome);
+
+/* ---------- 되돌리기 ---------- */
+function snapshot() {
+  var prog = progFor(state.pic.id);
+  var copy = document.createElement('canvas'); copy.width = 1200; copy.height = 900;
+  copy.getContext('2d').drawImage(canvas, 0, 0);
+  prog.undo.push({ fills: Object.assign({}, prog.fills), canvas: copy });
+  if (prog.undo.length > 25) prog.undo.shift();
+  updateUndo();
+}
+function updateUndo() {
+  undoBtn.disabled = !state.pic || progFor(state.pic.id).undo.length === 0;
+}
+undoBtn.addEventListener('click', function () {
+  var prog = progFor(state.pic.id);
+  var prev = prog.undo.pop();
+  if (!prev) return;
+  prog.fills = prev.fills;
+  svgBottom.querySelectorAll('.region').forEach(function (r, i) {
+    if (prog.fills[i]) r.style.fill = prog.fills[i]; else r.style.fill = '';
+  });
+  ctx.clearRect(0, 0, 1200, 900);
+  ctx.drawImage(prev.canvas, 0, 0);
+  markExportDirty();
+  saveCurrentCanvas();
+  persistSoon(state.pic.id);
+  updateUndo();
+});
+
+/* ---------- 칠하기 ---------- */
+function stagePoint(e) {
+  var rect = stageEl.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) / rect.width * 800,
+    y: (e.clientY - rect.top) / rect.height * 600,
+    px: e.clientX - rect.left, py: e.clientY - rect.top, rect: rect
+  };
+}
+function regionAt(e) {
+  var els = document.elementsFromPoint(e.clientX, e.clientY);
+  for (var i = 0; i < els.length; i++) {
+    if (els[i].classList && els[i].classList.contains('region') && svgBottom.contains(els[i])) return els[i];
+  }
+  return null;
+}
+function fillRegion(region, color) {
+  var prog = progFor(state.pic.id);
+  var i = region.getAttribute('data-i');
+  if (color) { prog.fills[i] = color; region.style.fill = color; }
+  else { delete prog.fills[i]; region.style.fill = ''; }
+  markExportDirty();
+}
+function stamp(pt) {
+  var scale = 1200 / 800;
+  ctx.beginPath();
+  ctx.arc(pt.x * scale, pt.y * scale, state.size * scale / 2, 0, Math.PI * 2);
+  ctx.fill();
+}
+function strokeTo(pt) {
+  var scale = 1200 / 800;
+  ctx.lineWidth = state.size * scale;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(state.last.x * scale, state.last.y * scale);
+  ctx.lineTo(pt.x * scale, pt.y * scale);
+  ctx.stroke();
+  state.last = pt;
+}
+function showCursor(e) {
+  if (state.mode === 'fill') { cursorEl.style.display = 'none'; return; }
+  var pt = stagePoint(e);
+  var d = state.size / 800 * pt.rect.width;
+  cursorEl.style.width = d + 'px';
+  cursorEl.style.height = d + 'px';
+  cursorEl.style.left = pt.px + 'px';
+  cursorEl.style.top = pt.py + 'px';
+  cursorEl.style.background = state.mode === 'eraser' ? 'rgba(255,255,255,.55)' : state.color;
+  cursorEl.style.display = 'block';
+}
+canvas.addEventListener('pointerdown', function (e) {
+  if (!state.pic || state.drawing) return;
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  state.pointerId = e.pointerId;
+  var pt = stagePoint(e);
+  if (state.mode === 'fill') {
+    var region = regionAt(e);
+    if (region) { snapshot(); fillRegion(region, state.color); persistSoon(state.pic.id); }
+    return;
+  }
+  snapshot();
+  state.drawing = true;
+  state.last = pt;
+  if (state.mode === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.strokeStyle = 'rgba(0,0,0,1)';
+    var r = regionAt(e);
+    if (r && progFor(state.pic.id).fills[r.getAttribute('data-i')]) fillRegion(r, null);
+  } else {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = state.color; ctx.strokeStyle = state.color;
+  }
+  stamp(pt);
+  showCursor(e);
+});
+canvas.addEventListener('pointermove', function (e) {
+  if (e.pointerType === 'mouse') showCursor(e);
+  if (!state.drawing || e.pointerId !== state.pointerId) return;
+  e.preventDefault();
+  var events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  events.forEach(function (ev) {
+    strokeTo(stagePoint(ev));
+    if (state.mode === 'eraser') {
+      var r = regionAt(ev);
+      if (r && progFor(state.pic.id).fills[r.getAttribute('data-i')]) fillRegion(r, null);
+    }
+  });
+  showCursor(e);
+});
+function endStroke(e) {
+  if (e.pointerId !== state.pointerId) return;
+  state.drawing = false; state.pointerId = null;
+  ctx.globalCompositeOperation = 'source-over';
+  saveCurrentCanvas();
+  persistSoon(state.pic.id);
+  if (e.pointerType !== 'mouse') cursorEl.style.display = 'none';
+}
+canvas.addEventListener('pointerup', endStroke);
+canvas.addEventListener('pointercancel', endStroke);
+canvas.addEventListener('pointerleave', function () { cursorEl.style.display = 'none'; });
+stageEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+/* ---------- 처음부터 ---------- */
+var modalBack = $('modalBack');
+$('resetBtn').addEventListener('click', function () { modalBack.classList.add('show'); });
+$('modalCancel').addEventListener('click', function () { modalBack.classList.remove('show'); });
+modalBack.addEventListener('click', function (e) { if (e.target === modalBack) modalBack.classList.remove('show'); });
+$('modalConfirm').addEventListener('click', function () {
+  modalBack.classList.remove('show');
+  snapshot();
+  var prog = progFor(state.pic.id);
+  prog.fills = {};
+  prog.done = false;
+  prog.started = false;
+  prog.brushData = null;
+  prog.brushPending = false;
+  prog.needsPersist = false;
+  prog.loadToken++;
+  if (pendingPersistId === state.pic.id) {
+    clearTimeout(persistTimer); persistTimer = null; pendingPersistId = null;
+  }
+  /* 저장해 둔 진행도 함께 지워서 다시 열어도 깨끗한 그림으로 시작해요 */
+  try { localStorage.removeItem(STORAGE_PREFIX + state.pic.id); } catch (e) { /* 무시 */ }
+  svgBottom.querySelectorAll('.region').forEach(function (r) { r.style.fill = ''; });
+  markExportDirty();
+  ctx.clearRect(0, 0, 1200, 900);
+  stickerEl.classList.remove('show');
+  saveCurrentCanvas();
+  toast('깨끗하게 지웠어요. 다시 칠해 보세요!');
+});
+
+/* ---------- 완성 축하 ---------- */
+$('doneBtn').addEventListener('click', function () {
+  var prog = progFor(state.pic.id);
+  prog.done = true;
+  prog.started = true;
+  saveCurrentCanvas();
+  persist(state.pic.id);
+  stickerEl.classList.remove('show');
+  void stickerEl.offsetWidth;
+  stickerEl.classList.add('show');
+  confettiEl.innerHTML = '';
+  var palette = COLORS.map(function (c) { return c[0]; }).filter(function (c) { return c !== '#ffffff'; });
+  for (var i = 0; i < 46; i++) {
+    var s = document.createElement('span');
+    s.style.left = (Math.random() * 96) + '%';
+    s.style.background = palette[i % palette.length];
+    s.style.setProperty('--dur', (1.5 + Math.random() * 1.1) + 's');
+    s.style.setProperty('--delay', (Math.random() * 0.45) + 's');
+    if (i % 3 === 0) { s.style.borderRadius = '50%'; s.style.width = '14px'; s.style.height = '14px'; }
+    confettiEl.appendChild(s);
+  }
+  setTimeout(function () { confettiEl.innerHTML = ''; }, 3400);
+  toast('우와, 완성했어요! 참 잘했어요 ★');
+});
+
+/* ---------- 저장하기 (이미지 다운로드) ---------- */
+var SVG_STYLE = '.region{fill:#ffffff;stroke:#33302e;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}'
+  + '.line{fill:none;stroke:#33302e;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}'
+  + '.thin{stroke-width:5}.detail{fill:#33302e;stroke:none}'
+  + '.detail-white{fill:#ffffff;stroke:none}.no-stroke{stroke:none}';
+function svgToImage(svgEl) {
+  return new Promise(function (resolve, reject) {
+    var clone = svgEl.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', '1600'); clone.setAttribute('height', '1200');
+    var style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = SVG_STYLE;
+    clone.insertBefore(style, clone.firstChild);
+    var url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' }));
+    var img = new Image();
+    img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('svg')); };
+    img.src = url;
+  });
+}
+/* 저장 버튼을 누르는 순간 바로 다운로드가 시작되도록, 선화 이미지는
+   그림을 열 때와 채우기 색이 바뀔 때 미리 만들어 둡니다.
+   클릭 뒤에 비동기로 이미지를 만들면 브라우저가 사용자 동작으로
+   인정하지 않아 다운로드가 막힐 수 있어요. */
+var exportState = null;
+var exportTopCache = {}; /* 그림 id -> 맨 위 선 레이어 이미지 */
+function renderExportBottom(es) {
+  var gen = es.bottomGen;
+  es.bottomRendering = true;
+  es.bottomPromise = svgToImage(svgBottom).then(function (img) {
+    settleExportBottom(es, gen, img, false);
+    return img;
+  }, function () {
+    settleExportBottom(es, gen, null, true);
+    return null;
+  });
+  return es.bottomPromise;
+}
+function settleExportBottom(es, gen, img, failed) {
+  if (exportState !== es) return;
+  es.bottomRendering = false;
+  if (gen !== es.bottomGen) { renderExportBottom(es); return; }
+  es.bottom = img;
+  es.bottomFailed = failed;
+  es.bottomDirty = false;
+}
+function refreshExportImages() {
+  if (!state.pic) return;
+  if (!exportState || exportState.picId !== state.pic.id) {
+    if (exportState && exportState.timer) clearTimeout(exportState.timer);
+    exportState = {
+      picId: state.pic.id, top: exportTopCache[state.pic.id] || null, bottom: null,
+      topFailed: false, bottomFailed: false, bottomDirty: true, bottomGen: 0,
+      bottomRendering: false, topPromise: null, bottomPromise: null, timer: null
+    };
+  }
+  var es = exportState;
+  if (!es.top && !es.topPromise) {
+    es.topPromise = svgToImage(svgTop).then(function (img) {
+      exportTopCache[es.picId] = img;
+      if (exportState === es) es.top = img;
+      return img;
+    }, function () {
+      if (exportState === es) es.topFailed = true;
+      return null;
+    });
+  }
+  if (es.bottomDirty && !es.bottomRendering) renderExportBottom(es);
+}
+/* 채우기 색이 바뀌면 아래 선화 이미지를 다시 만들어 둡니다(연속 변경은 모아서). */
+function markExportDirty() {
+  if (!state.pic) return;
+  if (!exportState || exportState.picId !== state.pic.id) { refreshExportImages(); return; }
+  var es = exportState;
+  es.bottomGen++;
+  es.bottomDirty = true;
+  clearTimeout(es.timer);
+  es.timer = setTimeout(function () {
+    es.timer = null;
+    if (exportState === es && es.bottomDirty && !es.bottomRendering) renderExportBottom(es);
+  }, 120);
+}
+function composeExport(bottomImg, topImg) {
+  var out = document.createElement('canvas'); out.width = 1600; out.height = 1200;
+  var o = out.getContext('2d');
+  o.fillStyle = '#ffffff'; o.fillRect(0, 0, 1600, 1200);
+  if (bottomImg) o.drawImage(bottomImg, 0, 0, 1600, 1200);
+  o.drawImage(canvas, 0, 0, 1600, 1200);
+  if (topImg) o.drawImage(topImg, 0, 0, 1600, 1200);
+  return out;
+}
+function downloadPNG(out, pic) {
+  var filename = pic.name.replace(/[\\/:*?"<>|]/g, '') + '-색칠놀이.png';
+  var dataUrl = out.toDataURL('image/png');
+  var url = dataUrl, isBlobUrl = false;
+  try {
+    /* 큰 data URL 대신 Blob 주소로 내려받아야 안정적으로 저장돼요. */
+    var bin = atob(dataUrl.split(',')[1]);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+    isBlobUrl = true;
+  } catch (e) { /* data URL 그대로 사용 */ }
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  /* 다운로드가 시작되기 전에 지우면 취소될 수 있어 잠시 뒤에 정리합니다. */
+  setTimeout(function () {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    if (isBlobUrl) URL.revokeObjectURL(url);
+  }, 10000);
+  toast('그림을 저장했어요!');
+}
+function waitExportBottom(es, tries) {
+  var p = es.bottomPromise || Promise.resolve(es.bottom);
+  return p.then(function () {
+    if (exportState === es && es.bottomDirty && tries < 20) {
+      return waitExportBottom(es, tries + 1);
+    }
+    return es.bottom;
+  });
+}
+var savingExport = false;
+$('saveBtn').addEventListener('click', function () {
+  if (!state.pic || savingExport) return;
+  var pic = state.pic;
+  saveCurrentCanvas();
+  refreshExportImages();
+  var es = exportState;
+  var topReady = !!(es.top || es.topFailed);
+  var bottomReady = !!(!es.bottomDirty && (es.bottom || es.bottomFailed));
+  if (topReady && bottomReady) {
+    /* 클릭과 같은 순간에 다운로드를 시작합니다. */
+    try { downloadPNG(composeExport(es.bottom, es.top), pic); }
+    catch (e) { toast('저장이 안 됐어요. 다시 눌러 보세요.'); }
+    return;
+  }
+  /* 미리 만든 이미지가 아직 준비 중이면 기다렸다가 저장합니다.
+     한 레이어가 실패해도 나머지 그림으로라도 다운로드는 시작돼요. */
+  savingExport = true;
+  if (es.timer) { clearTimeout(es.timer); es.timer = null; }
+  if (es.bottomDirty && !es.bottomRendering) renderExportBottom(es);
+  var topP = es.topPromise || Promise.resolve(es.top);
+  waitExportBottom(es, 0).then(function (bottomImg) {
+    return topP.then(function (topImg) {
+      savingExport = false;
+      try { downloadPNG(composeExport(bottomImg, topImg), pic); }
+      catch (e) { toast('저장이 안 됐어요. 다시 눌러 보세요.'); }
+    });
+  });
+});
+
+/* 그림 크기는 남은 공간(stage-wrap)에 맞춰 정해요. 버튼 영역과 겹치지 않습니다. */
+var stageWrapEl = stageEl.parentElement;
+function fitStage() {
+  var w = stageWrapEl.clientWidth, h = stageWrapEl.clientHeight;
+  if (!w || !h) return;
+  var width = Math.max(0, Math.min(w - 4, (h - 10) * 4 / 3));
+  stageEl.style.width = width + 'px';
+  stageEl.style.height = (width * 3 / 4) + 'px';
+}
+if (window.ResizeObserver) new ResizeObserver(fitStage).observe(stageWrapEl);
+window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', function () { setTimeout(fitStage, 60); });
+
+/* 앱을 닫거나 다른 앱으로 넘어갈 때도 마지막 칠한 것까지 저장합니다. */
+window.addEventListener('pagehide', function () {
+  if (state.pic) { saveCurrentCanvas(); persist(state.pic.id); }
+});
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden' && state.pic) {
+    saveCurrentCanvas();
+    persist(state.pic.id);
+  }
+});
+
+document.documentElement.style.setProperty('--sel', state.color);
+loadProgress();
+renderGrid('all');
+</script>
+</body>
+</html>
