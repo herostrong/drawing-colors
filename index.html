@@ -86,6 +86,7 @@
   }
   .card .badge.animal { background: #e6f6ec; color: #177245; }
   .card .badge.princess { background: #ffe3ec; color: #c2255c; }
+  .card .badge.monster { background: #e7e3ff; color: #5b4bc4; }
   .card .badge.status { font-family: "Jua", sans-serif; font-size: 14px; padding: 3px 13px; }
   .card .badge.status.doing { background: #ffe3ec; color: #c2255c; }
   .card .badge.status.done { background: #fff3bf; color: #8a6400; }
@@ -354,6 +355,7 @@
       <button class="tab" data-cat="tale" aria-pressed="false">동화</button>
       <button class="tab" data-cat="princess" aria-pressed="false">공주</button>
       <button class="tab" data-cat="animal" aria-pressed="false">동물</button>
+      <button class="tab" data-cat="monster" aria-pressed="false">몬스터 친구</button>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -1681,6 +1683,167 @@ var PICTURES = [
   + '<path class="region" d="M388 402 Q438 452 416 512 Q402 544 368 532 Q346 500 358 448 Q366 408 388 402 Z"/>'
   + '<path class="line thin" d="M186 516 q10 8 22 4M398 516 q-10 8 -22 4"/>'
   + FLOWER(-34, 548, 0.7) + GRASS(468, 592, 0.9) }
+,
+/* ---------- 몬스터 친구 (전부 자체 제작 오리지널 속성 동물) ---------- */
+{ id:'monster-hedgehog', cat:'monster', name:'번개 고슴도치', svg: SKY + CLOUD(52, 82, 1.0) + CLOUD(548, 82, 1.0) + BIRD(300, 64, 0.7)
+  + '<path class="region" d="M96 150 L64 226 L94 226 L58 306 L132 210 L102 210 L134 150 Z"/>'
+  + '<path class="region" d="M504 150 L472 226 L502 226 L466 306 L540 210 L510 210 L542 150 Z"/>'
+  + HILLS
+  + '<path class="region" d="M300 128 L338 214 L404 176 L416 252 L492 240 L464 312 L536 340 L472 388 L522 448 L438 452 L452 530 L376 492 L340 562 L300 500 L260 562 L224 492 L148 530 L162 452 L78 448 L128 388 L64 340 L136 312 L108 240 L184 252 L196 176 L262 214 Z"/>'
+  + '<path class="line thin" d="M300 196 L300 250M214 250 L248 292M386 250 L352 292M168 356 L226 372M432 356 L374 372M214 462 L254 430M386 462 L346 430"/>'
+  + '<circle class="region" cx="196" cy="282" r="34"/><circle class="region" cx="404" cy="282" r="34"/>'
+  + '<circle class="region" cx="196" cy="282" r="16"/><circle class="region" cx="404" cy="282" r="16"/>'
+  + '<path class="region" d="M300 252 Q386 252 394 356 Q398 446 344 492 Q300 520 256 492 Q202 446 206 356 Q214 252 300 252 Z"/>'
+  + '<path class="region" d="M306 252 L282 302 L302 302 L278 348 L332 292 L310 292 L334 252 Z"/>'
+  + EYES(252, 348, 366, 12)
+  + '<path class="line thin" d="M228 340 Q250 328 272 338M328 338 Q350 328 372 340"/>'
+  + '<path class="region" d="M238 414 Q300 382 362 414 Q348 468 300 478 Q252 468 238 414 Z"/>'
+  + '<ellipse class="detail" cx="300" cy="414" rx="24" ry="17"/>'
+  + '<path class="line" d="M300 429 v12M300 441 Q284 458 262 450M300 441 Q316 458 338 450"/>'
+  + '<ellipse class="region" cx="300" cy="512" rx="72" ry="42"/>'
+  + '<ellipse class="region" cx="190" cy="556" rx="54" ry="27"/><ellipse class="region" cx="410" cy="556" rx="54" ry="27"/>'
+  + '<path class="line thin" d="M172 542 v15M202 540 v17M392 540 v17M422 542 v15"/>'
+  + SPARKLE(116, 392, 0.8) + SPARKLE(484, 392, 0.8) + FLOWER(-44, 548, 0.75) + FLOWER(612, 548, 0.75) + GRASS(128, 594, 0.85) + GRASS(452, 594, 0.85) },
+{ id:'monster-fox', cat:'monster', name:'불꽃 여우', svg: SKY + MOON(548, 100, 0.9) + STAR(66, 82, 24) + STAR(176, 58, 17) + STAR(430, 66, 18)
+  + HILLS + PINE(24, 520, 0.8) + PINE(576, 520, 0.8)
+  + '<path class="region" d="M388 528 Q540 516 572 372 Q590 252 500 150 Q524 282 446 338 Q536 306 548 196 Q606 344 548 462 Q502 556 388 552 Z"/>'
+  + '<path class="region" d="M452 500 Q530 470 532 372 Q534 300 492 246 Q496 332 452 366 Q500 348 508 292 Q538 392 496 464 Q472 504 452 500 Z"/>'
+  + '<path class="region" d="M486 452 Q522 416 510 356 Q486 400 462 420 Q486 410 492 382 Q512 424 486 452 Z"/>'
+  + '<path class="region" d="M196 258 L158 108 Q154 82 182 96 L292 176 Z"/>'
+  + '<path class="region" d="M364 258 L402 108 Q406 82 378 96 L268 176 Z"/>'
+  + '<path class="region" d="M204 216 L186 138 L256 184 Z"/><path class="region" d="M356 216 L374 138 L304 184 Z"/>'
+  + '<path class="region" d="M172 540 Q156 448 204 396 Q240 358 280 358 Q320 358 356 396 Q404 448 388 540 Q280 566 172 540 Z"/>'
+  + '<path class="region" d="M224 400 L256 436 L238 448 L272 478 L258 494 L280 530 L302 494 L288 478 L322 448 L304 436 L336 400 Q280 428 224 400 Z"/>'
+  + '<ellipse class="region" cx="182" cy="554" rx="50" ry="26"/><ellipse class="region" cx="378" cy="554" rx="50" ry="26"/>'
+  + '<path class="line thin" d="M166 540 v15M194 538 v17M362 538 v17M390 540 v15"/>'
+  + '<path class="region" d="M280 160 Q386 160 398 262 Q404 346 344 388 Q280 428 216 388 Q156 346 162 262 Q174 160 280 160 Z"/>'
+  + '<path class="region" d="M280 196 Q306 236 280 276 Q254 236 280 196 Z"/>'
+  + EYES(232, 328, 292, 12)
+  + '<path class="line thin" d="M208 264 Q230 252 252 262M308 262 Q330 252 352 264"/>'
+  + '<path class="region" d="M188 322 Q226 392 280 402 Q334 392 372 322 Q398 386 344 420 Q280 450 216 420 Q162 386 188 322 Z"/>'
+  + '<ellipse class="detail" cx="280" cy="366" rx="23" ry="16"/>'
+  + '<path class="line" d="M280 382 v11M280 393 Q264 408 244 400M280 393 Q296 408 316 400"/>'
+  + CHEEKS(198, 362, 350, 16)
+  + '<g><path class="region" d="M52 566 L148 540 L158 568 L66 590 Z"/><path class="region" d="M148 566 L52 540 L42 568 L134 590 Z"/>'
+  + '<path class="region" d="M100 438 Q132 486 118 526 Q108 552 88 552 Q64 552 58 522 Q52 484 78 452 Q74 492 92 506 Q88 468 100 438 Z"/></g>'
+  + SPARKLE(92, 330, 0.75) + SPARKLE(120, 238, 0.6) + GRASS(430, 594, 0.85) },
+{ id:'monster-turtle', cat:'monster', name:'물방울 거북', svg: SKY + SUN(14, 90, 0.9) + CLOUD(552, 84, 1.0) + BIRD(306, 70, 0.72)
+  + '<path class="region" d="M-200 452 Q-60 410 90 438 Q240 404 380 438 Q540 468 800 438 L800 600 L-200 600 Z"/>'
+  + '<path class="line thin" d="M-60 500 Q0 482 60 500 Q120 518 180 500M420 500 Q480 482 540 500 Q600 518 660 500M120 556 Q180 538 240 556M360 556 Q420 538 480 556"/>'
+  + '<g><path class="line" d="M52 520 Q44 430 30 380M82 520 Q84 420 96 366M112 520 Q122 440 142 398"/>'
+  + '<ellipse class="region" cx="28" cy="362" rx="17" ry="42"/><ellipse class="region" cx="98" cy="348" rx="17" ry="44"/><ellipse class="region" cx="146" cy="382" rx="15" ry="36"/></g>'
+  + '<g><path class="line" d="M548 520 Q556 430 570 380M518 520 Q516 420 504 366M488 520 Q478 440 458 398"/>'
+  + '<ellipse class="region" cx="572" cy="362" rx="17" ry="42"/><ellipse class="region" cx="502" cy="348" rx="17" ry="44"/><ellipse class="region" cx="454" cy="382" rx="15" ry="36"/></g>'
+  + '<ellipse class="region" cx="108" cy="548" rx="62" ry="20"/><path class="line thin" d="M108 548 L152 532"/>'
+  + MINIFLOWER(108, 526, 0.85)
+  + '<ellipse class="region" cx="492" cy="548" rx="62" ry="20"/><path class="line thin" d="M492 548 L448 532"/>'
+  + MINIFLOWER(492, 526, 0.85)
+  + '<circle class="region" cx="150" cy="238" r="26"/><circle class="region" cx="112" cy="300" r="18"/><circle class="region" cx="462" cy="226" r="30"/><circle class="region" cx="498" cy="302" r="18"/>'
+  + '<path class="region" d="M118 518 Q128 340 300 314 Q472 340 482 518 Q300 560 118 518 Z"/>'
+  + '<path class="region" d="M196 500 Q204 402 300 384 Q396 402 404 500 Q300 528 196 500 Z"/>'
+  + '<path class="region" d="M300 402 Q330 448 300 484 Q270 448 300 402 Z"/>'
+  + '<circle class="region" cx="232" cy="448" r="24"/><circle class="region" cx="368" cy="448" r="24"/><circle class="region" cx="300" cy="500" r="18"/>'
+  + '<path class="line thin" d="M180 462 Q300 492 420 462"/>'
+  + '<ellipse class="region" cx="164" cy="536" rx="56" ry="28"/><ellipse class="region" cx="436" cy="536" rx="56" ry="28"/>'
+  + '<path class="line thin" d="M146 522 v16M176 520 v18M420 520 v18M450 522 v16"/>'
+  + '<path class="region" d="M300 128 Q388 128 398 216 Q404 300 348 336 Q300 364 252 336 Q196 300 202 216 Q212 128 300 128 Z"/>'
+  + '<path class="region" d="M300 92 Q326 132 300 164 Q274 132 300 92 Z"/>'
+  + EYES(254, 346, 230, 12)
+  + '<path class="line thin" d="M230 202 Q252 190 274 200M326 200 Q348 190 370 202"/>'
+  + '<ellipse class="region" cx="300" cy="296" rx="58" ry="40"/>'
+  + '<path class="line thin" d="M282 282 q6 6 12 0M306 282 q6 6 12 0"/>'
+  + '<path class="line" d="M272 306 Q300 326 328 306"/>'
+  + CHEEKS(222, 378, 292, 17)
+  + SPARKLE(196, 150, 0.65) + SPARKLE(404, 150, 0.65) },
+{ id:'monster-deer', cat:'monster', name:'잎사귀 사슴', svg: SKY + SUN(588, 88, 0.9) + CLOUD(52, 84, 1.0) + BIRD(300, 68, 0.72)
+  + HILLS + TREE(18, 524, 0.78) + TREE(582, 524, 0.78)
+  + '<path class="region" d="M252 190 Q206 150 196 84 Q232 118 244 148 Q236 104 262 62 Q272 116 266 160 Q292 128 330 116 Q300 156 282 190 Z"/>'
+  + '<path class="region" d="M348 190 Q394 150 404 84 Q368 118 356 148 Q364 104 338 62 Q328 116 334 160 Q308 128 270 116 Q300 156 318 190 Z"/>'
+  + '<ellipse class="region" cx="206" cy="104" rx="27" ry="13" transform="rotate(-34 206 104)"/>'
+  + '<ellipse class="region" cx="394" cy="104" rx="27" ry="13" transform="rotate(34 394 104)"/>'
+  + '<ellipse class="region" cx="262" cy="66" rx="30" ry="15" transform="rotate(-18 262 66)"/>'
+  + '<ellipse class="region" cx="338" cy="66" rx="30" ry="15" transform="rotate(18 338 66)"/>'
+  + '<path class="region" d="M214 276 Q138 252 112 182 Q176 176 228 226 Z"/>'
+  + '<path class="region" d="M386 276 Q462 252 488 182 Q424 176 372 226 Z"/>'
+  + '<path class="region" d="M206 252 Q160 234 142 196 Q186 198 216 228 Z"/>'
+  + '<path class="region" d="M394 252 Q440 234 458 196 Q414 198 384 228 Z"/>'
+  + '<path class="region" d="M176 548 Q170 458 222 408 Q258 376 300 376 Q342 376 378 408 Q430 458 424 548 Q300 574 176 548 Z"/>'
+  + '<ellipse class="region" cx="300" cy="500" rx="64" ry="48"/>'
+  + '<circle class="region" cx="242" cy="452" r="17"/><circle class="region" cx="358" cy="452" r="17"/><circle class="region" cx="300" cy="478" r="15"/>'
+  + '<path class="region" d="M238 500 L232 566 L272 566 L276 500 Z"/><path class="region" d="M324 500 L328 566 L368 566 L362 500 Z"/>'
+  + '<path class="line" d="M232 548 h42M326 548 h42"/>'
+  + '<path class="region" d="M404 452 Q462 430 466 384 Q498 438 452 486 Q424 510 404 492 Z"/>'
+  + '<path class="region" d="M300 168 Q398 168 406 268 Q410 362 348 400 Q300 426 252 400 Q190 362 194 268 Q202 168 300 168 Z"/>'
+  + '<path class="region" d="M300 184 Q334 220 300 258 Q266 220 300 184 Z"/>'
+  + '<path class="line thin" d="M300 198 v44M300 220 l-16 -12M300 220 l16 -12"/>'
+  + EYES(250, 350, 292, 12)
+  + '<path class="line thin" d="M226 264 Q248 252 270 262M330 262 Q352 252 374 264M236 278 l-14 -10M364 278 l14 -10"/>'
+  + '<ellipse class="region" cx="300" cy="362" rx="62" ry="44"/>'
+  + '<ellipse class="detail" cx="300" cy="344" rx="24" ry="17"/>'
+  + '<path class="line" d="M300 361 v11M300 372 Q284 388 262 380M300 372 Q316 388 338 380"/>'
+  + CHEEKS(216, 384, 352, 17)
+  + BFLY(96, 330, 0.75) + BFLY(504, 330, 0.75) + FLOWER(-40, 548, 0.8) + FLOWER(616, 548, 0.8) + GRASS(140, 594, 0.85) + GRASS(440, 594, 0.85) },
+{ id:'monster-owl', cat:'monster', name:'별 부엉이', svg: SKY + MOON(52, 104, 0.95) + STAR(210, 70, 20) + STAR(392, 58, 16) + STAR(536, 84, 24) + STAR(470, 168, 15) + STAR(130, 184, 15)
+  + '<path class="region" d="M-200 500 Q-40 452 120 482 Q300 446 460 482 Q620 512 800 482 L800 600 L-200 600 Z"/>'
+  + PINE(20, 536, 0.82) + PINE(580, 536, 0.82)
+  + '<path class="region" d="M60 560 Q300 516 540 560 L540 594 Q300 552 60 594 Z"/>'
+  + '<path class="line thin" d="M120 566 Q300 534 480 566M196 578 Q300 556 404 578"/>'
+  + '<ellipse class="region" cx="122" cy="526" rx="40" ry="18" transform="rotate(-24 122 526)"/>'
+  + '<ellipse class="region" cx="478" cy="526" rx="40" ry="18" transform="rotate(24 478 526)"/>'
+  + '<path class="region" d="M214 196 L178 104 Q174 80 202 94 L272 158 Z"/>'
+  + '<path class="region" d="M386 196 L422 104 Q426 80 398 94 L328 158 Z"/>'
+  + '<path class="region" d="M300 142 Q430 142 448 300 Q460 452 382 522 Q300 574 218 522 Q140 452 152 300 Q170 142 300 142 Z"/>'
+  + '<path class="region" d="M168 300 Q104 360 126 470 Q140 532 204 540 Q176 430 196 330 Z"/>'
+  + '<path class="region" d="M432 300 Q496 360 474 470 Q460 532 396 540 Q424 430 404 330 Z"/>'
+  + '<path class="line thin" d="M164 380 Q186 400 196 440M436 380 Q414 400 404 440M158 448 Q182 462 198 496M442 448 Q418 462 402 496"/>'
+  + '<ellipse class="region" cx="300" cy="440" rx="88" ry="92"/>'
+  + '<path class="line thin" d="M244 398 Q272 422 300 398 Q328 422 356 398M244 452 Q272 476 300 452 Q328 476 356 452"/>'
+  + STAR(300, 438, 42)
+  + '<circle class="region" cx="238" cy="262" r="58"/><circle class="region" cx="362" cy="262" r="58"/>'
+  + EYES(238, 362, 262, 17)
+  + '<path class="line thin" d="M196 214 Q238 192 280 214M320 214 Q362 192 404 214"/>'
+  + '<path class="region" d="M300 302 L268 330 Q300 366 332 330 Z"/>'
+  + '<path class="line thin" d="M282 334 Q300 346 318 334"/>'
+  + CHEEKS(190, 410, 344, 17)
+  + '<path class="line" d="M252 548 v22M236 570 q16 -12 32 0M348 548 v22M332 570 q16 -12 32 0"/>'
+  + SPARKLE(112, 286, 0.8) + SPARKLE(488, 286, 0.8) + SPARKLE(150, 420, 0.6) + SPARKLE(450, 420, 0.6) },
+{ id:'monster-bubble-cat', cat:'monster', name:'거품 고양이', svg: SKY + SUN(14, 88, 0.85) + CLOUD(552, 82, 0.95)
+  + '<path class="region" d="M-200 470 H800 V600 H-200 Z"/>'
+  + '<path class="line thin" d="M-100 470 V600M60 470 V600M220 470 V600M380 470 V600M540 470 V600M700 470 V600M-200 536 H800"/>'
+  + '<circle class="region" cx="486" cy="168" r="30"/><circle class="region" cx="540" cy="226" r="22"/><circle class="region" cx="472" cy="252" r="17"/>'
+  + '<path class="line thin" d="M472 154 q14 -14 28 0M528 214 q12 -12 24 0"/>'
+  + '<circle class="region" cx="92" cy="196" r="34"/><circle class="region" cx="142" cy="142" r="24"/><circle class="region" cx="70" cy="306" r="22"/>'
+  + '<circle class="region" cx="512" cy="356" r="24"/><circle class="region" cx="96" cy="392" r="18"/>'
+  + '<path class="line thin" d="M78 182 q14 -14 28 0M500 342 q12 -12 24 0"/>'
+  + '<path class="region" d="M404 470 Q510 452 522 368 Q528 310 474 304 Q446 302 450 330 Q454 354 482 356 Q492 402 452 428 Q424 446 402 434 Z"/>'
+  + '<circle class="region" cx="478" cy="318" r="24"/><circle class="region" cx="512" cy="352" r="18"/>'
+  + '<path class="region" d="M204 252 L184 132 Q182 108 208 120 L288 184 Z"/>'
+  + '<path class="region" d="M396 252 L416 132 Q418 108 392 120 L312 184 Z"/>'
+  + '<path class="region" d="M216 216 L206 154 L256 190 Z"/><path class="region" d="M384 216 L394 154 L344 190 Z"/>'
+  + '<path class="region" d="M300 158 Q402 158 412 258 Q418 356 352 396 Q300 428 248 396 Q182 356 188 258 Q198 158 300 158 Z"/>'
+  + '<circle class="region" cx="238" cy="166" r="34"/><circle class="region" cx="300" cy="142" r="42"/><circle class="region" cx="362" cy="166" r="34"/>'
+  + '<circle class="region" cx="272" cy="178" r="24"/><circle class="region" cx="330" cy="178" r="24"/>'
+  + EYES(250, 350, 282, 12)
+  + '<path class="line thin" d="M226 254 Q248 242 270 252M330 252 Q352 242 374 254"/>'
+  + '<ellipse class="region" cx="300" cy="346" rx="60" ry="42"/>'
+  + '<path class="region" d="M280 326 Q300 314 320 326 Q314 344 300 345 Q286 344 280 326 Z"/>'
+  + '<path class="line" d="M300 345 v11M300 356 Q286 372 264 364M300 356 Q314 372 336 364"/>'
+  + '<path class="line thin" d="M206 330 L140 318M210 354 L146 362M394 330 L460 318M390 354 L454 362"/>'
+  + CHEEKS(216, 384, 346, 17)
+  + '<path class="region" d="M118 452 Q300 420 482 452 L458 566 Q300 596 142 566 Z"/>'
+  + '<ellipse class="region" cx="300" cy="452" rx="196" ry="38"/>'
+  + '<circle class="region" cx="168" cy="438" r="34"/><circle class="region" cx="238" cy="424" r="40"/><circle class="region" cx="318" cy="428" r="36"/><circle class="region" cx="396" cy="438" r="34"/><circle class="region" cx="452" cy="452" r="28"/>'
+  + '<path class="line thin" d="M190 516 Q300 542 410 516M220 556 Q300 574 380 556"/>'
+  + '<ellipse class="region" cx="204" cy="486" rx="42" ry="30" transform="rotate(-18 204 486)"/>'
+  + '<ellipse class="region" cx="396" cy="486" rx="42" ry="30" transform="rotate(18 396 486)"/>'
+  + '<path class="line thin" d="M188 472 v20M212 468 v22M388 468 v22M412 472 v20"/>'
+  + '<g><path class="region" d="M486 512 Q530 486 566 512 Q560 546 524 548 Q492 546 486 512 Z"/>'
+  + '<circle class="region" cx="552" cy="486" r="28"/>'
+  + '<path class="region" d="M574 486 L606 496 L574 508 Z"/>'
+  + '<circle class="detail" cx="558" cy="480" r="5"/>'
+  + '<path class="line thin" d="M504 518 Q526 504 548 518"/></g>'
+  + SPARKLE(150, 250, 0.65) + SPARKLE(462, 238, 0.6) }
+
 ];
 
 /* 그림판은 800x600 가로 비율이에요. 장면은 찌그러뜨리지 않고 가운데에 놓고,
@@ -1904,8 +2067,8 @@ function renderGrid(cat) {
       + '<span class="thumb"><svg class="art" viewBox="0 0 800 600" aria-hidden="true">' + artSVG(p) + '</svg>'
       + thumbLayers + '</span>'
       + '<span class="name">' + p.name + '</span>'
-      + '<span class="badges"><span class="badge' + (p.cat === 'animal' ? ' animal' : p.cat === 'princess' ? ' princess' : '') + '">'
-      + (p.cat === 'animal' ? '동물' : p.cat === 'princess' ? '공주' : '동화') + '</span>' + status + '</span>';
+      + '<span class="badges"><span class="badge' + (p.cat === 'animal' ? ' animal' : p.cat === 'princess' ? ' princess' : p.cat === 'monster' ? ' monster' : '') + '">'
+      + (p.cat === 'animal' ? '동물' : p.cat === 'princess' ? '공주' : p.cat === 'monster' ? '몬스터 친구' : '동화') + '</span>' + status + '</span>';
     if (isStarted && prog.fills) {
       var baseSvg = btn.querySelector('.thumb > svg');
       if (baseSvg) {
