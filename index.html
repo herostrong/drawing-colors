@@ -87,6 +87,7 @@
   .card .badge.animal { background: #e6f6ec; color: #177245; }
   .card .badge.princess { background: #ffe3ec; color: #c2255c; }
   .card .badge.monster { background: #e7e3ff; color: #5b4bc4; }
+  .card .badge.newyear { background: #fff0d6; color: #b3540a; }
   .card .badge.status { font-family: "Jua", sans-serif; font-size: 14px; padding: 3px 13px; }
   .card .badge.status.doing { background: #ffe3ec; color: #c2255c; }
   .card .badge.status.done { background: #fff3bf; color: #8a6400; }
@@ -356,6 +357,7 @@
       <button class="tab" data-cat="princess" aria-pressed="false">공주</button>
       <button class="tab" data-cat="animal" aria-pressed="false">동물</button>
       <button class="tab" data-cat="monster" aria-pressed="false">몬스터 친구</button>
+      <button class="tab" data-cat="newyear" aria-pressed="false">새해</button>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -2137,6 +2139,120 @@ var PICTURES = [
   + CHEEKS(212, 388, 384, 17)
   + '<path class="line" d="M262 540 v24M242 564 q20 -14 40 0M338 540 v24M318 564 q20 -14 40 0"/>'
   + SPARKLE(150, 280, 0.7) + SPARKLE(450, 280, 0.7) + SPARKLE(180, 470, 0.6) + SPARKLE(420, 470, 0.6) }
+,{ id:'newyear-tiger', cat:'newyear', name:'한복 호랑이와 복주머니', svg: SKY + '<circle class="region" cx="300" cy="330" r="205"/><path class="line" d="M300 92 V58M150 150 L126 122M450 150 L474 122M104 300 H66M496 300 H534"/>' + CLOUD(66, 92, 0.9) + CLOUD(534, 92, 0.9) + BIRD(118, 176, 0.65) + BIRD(486, 176, 0.65)
+  + HILLS + PINE(28, 540, 0.78) + PINE(572, 540, 0.78)
+  + '<path class="region" d="M176 470 Q116 440 128 372 Q136 318 190 306 L214 342 Q176 360 174 402 Q174 436 212 448 Z"/>'
+  + '<path class="line thin" d="M150 390 Q176 386 196 372M146 428 Q172 428 196 414"/>'
+  + '<path class="region" d="M202 566 Q196 430 238 356 Q300 326 362 356 Q404 430 398 566 Q300 590 202 566 Z"/>'
+  + '<path class="region" d="M238 356 L300 430 L362 356 L398 390 Q404 480 398 566 Q300 590 202 566 Q196 470 202 390 Z"/>'
+  + '<path class="region" d="M202 390 L300 486 L398 390 L398 438 L300 532 L202 438 Z"/>'
+  + '<path class="region" d="M252 348 L300 410 L348 348 L330 332 L300 366 L270 332 Z"/>'
+  + '<circle class="region" cx="300" cy="486" r="34"/>' + STAR(300, 486, 22)
+  + '<path class="region" d="M214 382 Q142 410 150 478 Q156 526 214 518 L232 452 Q196 446 202 414 Q206 392 214 382 Z"/>'
+  + '<path class="region" d="M386 382 Q458 410 450 478 Q444 526 386 518 L368 452 Q404 446 398 414 Q394 392 386 382 Z"/>'
+  + '<path class="region" d="M386 452 Q452 430 478 478 Q492 540 436 562 Q386 578 366 528 Q354 476 386 452 Z"/>'
+  + '<path class="region" d="M392 452 Q420 408 452 448 Q430 470 392 452 Z"/>'
+  + '<path class="line thin" d="M386 478 Q422 496 462 480M398 526 Q426 540 452 524"/>'
+  + '<circle class="region" cx="424" cy="512" r="24"/>' + STAR(424, 512, 15)
+  + '<circle class="region" cx="212" cy="168" r="48"/><circle class="region" cx="388" cy="168" r="48"/>'
+  + '<circle class="region" cx="212" cy="168" r="24"/><circle class="region" cx="388" cy="168" r="24"/>'
+  + '<path class="region" d="M300 128 Q424 128 428 242 Q430 348 300 360 Q170 348 172 242 Q176 128 300 128 Z"/>'
+  + '<path class="line" d="M236 142 Q244 172 232 196M300 132 Q306 164 300 188M364 142 Q356 172 368 196M188 224 Q218 232 238 252M412 224 Q382 232 362 252"/>'
+  + '<ellipse class="region" cx="300" cy="302" rx="76" ry="50"/>'
+  + EYES(244, 356, 240, 13)
+  + '<path class="line thin" d="M216 214 Q244 202 272 212M328 212 Q356 202 384 214"/>'
+  + '<path class="region" d="M274 282 Q300 268 326 282 Q320 304 300 305 Q280 304 274 282 Z"/>'
+  + '<path class="line" d="M300 305 V320M262 322 Q282 342 300 326 Q318 342 338 322"/>'
+  + '<path class="line thin" d="M196 286 H150M202 308 L160 324M404 286 H450M398 308 L440 324"/>'
+  + CHEEKS(208, 392, 292, 18)
+  + '<ellipse class="region" cx="238" cy="572" rx="48" ry="20"/><ellipse class="region" cx="362" cy="572" rx="48" ry="20"/>'
+  + '<path class="line thin" d="M222 560 v18M254 560 v18M346 560 v18M378 560 v18"/>'
+  + SPARKLE(116, 300, 0.7) + SPARKLE(492, 306, 0.7) }
+,{ id:'newyear-rabbit-kite', cat:'newyear', name:'연 날리는 토끼', svg: SKY + SUN(62, 92, 0.95) + CLOUD(250, 76, 0.85) + CLOUD(540, 210, 0.75) + BIRD(150, 170, 0.7) + BIRD(210, 205, 0.55)
+  + '<path class="line thin" d="M438 238 Q390 340 330 430 Q300 474 282 500"/>'
+  + '<polygon class="region" points="438,52 530,150 438,248 346,150"/>'
+  + '<polygon class="region" points="438,52 530,150 438,150"/>'
+  + '<polygon class="region" points="346,150 438,248 438,150"/>'
+  + '<circle class="region" cx="438" cy="150" r="34"/>' + STAR(438, 150, 20)
+  + '<path class="line thin" d="M438 248 Q470 292 438 330 Q406 368 438 410"/>'
+  + BOW(452, 292, 0.55) + BOW(424, 368, 0.55) + BOW(452, 424, 0.5)
+  + HILLS + PINE(24, 548, 0.72) + PINE(576, 548, 0.72)
+  + FLOWER(92, 492, 0.75) + FLOWER(512, 496, 0.75) + GRASS(150, 566, 0.9) + GRASS(462, 566, 0.9)
+  + '<ellipse class="region" cx="198" cy="196" rx="42" ry="118" transform="rotate(-14 198 196)"/>'
+  + '<ellipse class="region" cx="286" cy="188" rx="42" ry="122" transform="rotate(10 286 188)"/>'
+  + '<ellipse class="region" cx="200" cy="202" rx="19" ry="82" transform="rotate(-14 200 202)"/>'
+  + '<ellipse class="region" cx="284" cy="194" rx="19" ry="86" transform="rotate(10 284 194)"/>'
+  + '<path class="region" d="M150 566 Q146 438 196 392 Q244 362 292 392 Q338 438 332 566 Q242 588 150 566 Z"/>'
+  + '<path class="region" d="M196 392 L242 458 L288 392 L332 428 Q338 500 332 566 Q242 588 150 566 Q146 486 150 428 Z"/>'
+  + '<path class="region" d="M150 428 L242 516 L332 428 L332 474 L242 558 L150 474 Z"/>'
+  + '<ellipse class="region" cx="242" cy="502" rx="56" ry="48"/>' + MINIFLOWER(242, 502, 0.8)
+  + '<path class="region" d="M306 430 Q366 452 356 510 Q348 548 300 532 L288 472 Q326 474 320 448 Q316 434 306 430 Z"/>'
+  + '<path class="region" d="M176 430 Q116 452 126 510 Q134 548 182 532 L194 472 Q156 474 162 448 Q166 434 176 430 Z"/>'
+  + '<circle class="region" cx="282" cy="500" r="30"/>'
+  + '<path class="line thin" d="M258 486 Q282 500 306 486M258 514 Q282 500 306 514"/>'
+  + '<path class="region" d="M242 272 Q340 272 342 352 Q342 424 242 430 Q142 424 142 352 Q144 272 242 272 Z"/>'
+  + EYES(198, 286, 348, 12)
+  + '<path class="line thin" d="M172 324 Q198 314 222 322M262 322 Q286 314 312 324"/>'
+  + '<path class="region" d="M224 376 Q242 366 260 376 Q254 392 242 393 Q230 392 224 376 Z"/>'
+  + '<path class="line" d="M242 393 V404M220 406 Q232 420 242 410 Q252 420 264 406"/>'
+  + '<rect class="region" x="228" y="414" width="28" height="28" rx="8"/>'
+  + CHEEKS(174, 310, 388, 16)
+  + '<ellipse class="region" cx="182" cy="572" rx="52" ry="20"/><ellipse class="region" cx="302" cy="572" rx="52" ry="20"/>'
+  + SPARKLE(96, 300, 0.65) + SPARKLE(528, 330, 0.6) }
+,{ id:'newyear-bear-soup', cat:'newyear', name:'떡국 먹는 곰 가족', svg: SKY
+  + '<path class="region" d="M-200 470 H800 V600 H-200 Z"/>'
+  + '<rect class="region" x="36" y="52" width="150" height="190" rx="18"/>'
+  + '<path class="line thin" d="M111 52 V242M36 147 H186"/>'
+  + SUN(111, 104, 0.55) + CLOUD(128, 196, 0.45)
+  + '<rect class="region" x="414" y="52" width="150" height="190" rx="18"/>'
+  + '<path class="line thin" d="M489 52 V242M414 147 H564"/>'
+  + SNOWFLAKE(462, 104, 0.8) + SNOWFLAKE(522, 190, 0.7)
+  + '<path class="line thin" d="M210 42 Q300 78 390 42"/>'
+  + '<ellipse class="region" cx="228" cy="86" rx="30" ry="40"/><ellipse class="region" cx="300" cy="98" rx="38" ry="46"/><ellipse class="region" cx="372" cy="86" rx="30" ry="40"/>'
+  + '<path class="line thin" d="M228 50 V122M300 56 V140M372 50 V122M228 126 V156M300 144 V174M372 126 V156"/>'
+  + STAR(228, 86, 15) + STAR(300, 98, 18) + STAR(372, 86, 15)
+  + '<circle class="region" cx="92" cy="270" r="34"/><circle class="region" cx="196" cy="270" r="34"/>'
+  + '<circle class="region" cx="404" cy="270" r="34"/><circle class="region" cx="508" cy="270" r="34"/>'
+  + '<circle class="region" cx="92" cy="270" r="16"/><circle class="region" cx="196" cy="270" r="16"/>'
+  + '<circle class="region" cx="404" cy="270" r="16"/><circle class="region" cx="508" cy="270" r="16"/>'
+  + '<path class="region" d="M52 470 Q48 360 100 330 Q144 312 188 330 Q240 360 236 470 Z"/>'
+  + '<path class="region" d="M364 470 Q360 360 412 330 Q456 312 500 330 Q552 360 548 470 Z"/>'
+  + '<path class="region" d="M100 330 L144 392 L188 330 L236 366 L236 470 L52 470 L52 366 Z"/>'
+  + '<path class="region" d="M412 330 L456 392 L500 330 L548 366 L548 470 L364 470 L364 366 Z"/>'
+  + '<path class="region" d="M144 238 Q228 238 230 322 Q230 398 144 404 Q58 398 58 322 Q60 238 144 238 Z"/>'
+  + '<path class="region" d="M456 238 Q540 238 542 322 Q542 398 456 404 Q370 398 370 322 Q372 238 456 238 Z"/>'
+  + '<ellipse class="region" cx="144" cy="356" rx="48" ry="36"/><ellipse class="region" cx="456" cy="356" rx="48" ry="36"/>'
+  + EYES(112, 176, 312, 10) + EYES(424, 488, 312, 10)
+  + '<ellipse class="region" cx="144" cy="342" rx="20" ry="15"/><ellipse class="region" cx="456" cy="342" rx="20" ry="15"/>'
+  + '<path class="line" d="M144 357 V368M124 370 Q144 384 164 370M456 357 V368M436 370 Q456 384 476 370"/>'
+  + CHEEKS(88, 200, 348, 14) + CHEEKS(400, 512, 348, 14)
+  + '<circle class="region" cx="252" cy="306" r="27"/><circle class="region" cx="348" cy="306" r="27"/>'
+  + '<circle class="region" cx="252" cy="306" r="13"/><circle class="region" cx="348" cy="306" r="13"/>'
+  + '<path class="region" d="M228 470 Q230 392 268 372 Q300 360 332 372 Q370 392 372 470 Z"/>'
+  + '<path class="region" d="M268 372 L300 420 L332 372 L372 400 L372 470 L228 470 L228 400 Z"/>'
+  + '<path class="region" d="M300 286 Q376 286 378 360 Q378 426 300 430 Q222 426 222 360 Q224 286 300 286 Z"/>'
+  + '<ellipse class="region" cx="300" cy="392" rx="42" ry="31"/>'
+  + EYES(272, 328, 352, 10)
+  + '<ellipse class="region" cx="300" cy="380" rx="17" ry="13"/>'
+  + '<path class="line" d="M300 393 V402M284 404 Q300 416 316 404"/>'
+  + CHEEKS(246, 354, 386, 13)
+  + '<path class="region" d="M36 470 H564 L540 584 Q300 606 60 584 Z"/>'
+  + '<path class="region" d="M36 470 H564 L556 512 H44 Z"/>'
+  + '<path class="line thin" d="M92 540 Q300 562 508 540"/>'
+  + '<path class="line thin" d="M116 438 Q108 424 118 412M156 438 Q148 424 158 412"/>'
+  + '<path class="line thin" d="M282 456 Q276 444 284 434M318 456 Q312 444 320 434"/>'
+  + '<path class="line thin" d="M438 438 Q430 424 440 412M478 438 Q470 424 480 412"/>'
+  + '<path class="region" d="M72 462 Q144 492 216 462 L202 522 Q144 544 86 522 Z"/>'
+  + '<ellipse class="region" cx="144" cy="462" rx="72" ry="22"/>'
+  + '<ellipse class="region" cx="112" cy="458" rx="24" ry="12"/><ellipse class="region" cx="156" cy="466" rx="26" ry="12"/><circle class="region" cx="188" cy="454" r="11"/>'
+  + '<path class="region" d="M232 478 Q300 504 368 478 L356 530 Q300 548 244 530 Z"/>'
+  + '<ellipse class="region" cx="300" cy="478" rx="68" ry="20"/>'
+  + '<ellipse class="region" cx="272" cy="474" rx="23" ry="11"/><ellipse class="region" cx="314" cy="482" rx="25" ry="11"/><circle class="region" cx="342" cy="470" r="10"/>'
+  + '<path class="region" d="M384 462 Q456 492 528 462 L514 522 Q456 544 398 522 Z"/>'
+  + '<ellipse class="region" cx="456" cy="462" rx="72" ry="22"/>'
+  + '<ellipse class="region" cx="424" cy="458" rx="24" ry="12"/><ellipse class="region" cx="468" cy="466" rx="26" ry="12"/><circle class="region" cx="500" cy="454" r="11"/>'
+  + '<path class="line" d="M214 438 L262 500M228 430 L272 492M386 438 L338 500M372 430 L328 492"/>'
+  + MINIFLOWER(96, 556, 0.65) + MINIFLOWER(504, 556, 0.65) }
 
 ];
 
@@ -2361,8 +2477,8 @@ function renderGrid(cat) {
       + '<span class="thumb"><svg class="art" viewBox="0 0 800 600" aria-hidden="true">' + artSVG(p) + '</svg>'
       + thumbLayers + '</span>'
       + '<span class="name">' + p.name + '</span>'
-      + '<span class="badges"><span class="badge' + (p.cat === 'animal' ? ' animal' : p.cat === 'princess' ? ' princess' : p.cat === 'monster' ? ' monster' : '') + '">'
-      + (p.cat === 'animal' ? '동물' : p.cat === 'princess' ? '공주' : p.cat === 'monster' ? '몬스터 친구' : '동화') + '</span>' + status + '</span>';
+      + '<span class="badges"><span class="badge' + (p.cat === 'animal' ? ' animal' : p.cat === 'princess' ? ' princess' : p.cat === 'monster' ? ' monster' : p.cat === 'newyear' ? ' newyear' : '') + '">'
+      + (p.cat === 'animal' ? '동물' : p.cat === 'princess' ? '공주' : p.cat === 'monster' ? '몬스터 친구' : p.cat === 'newyear' ? '새해' : '동화') + '</span>' + status + '</span>';
     if (isStarted && prog.fills) {
       var baseSvg = btn.querySelector('.thumb > svg');
       if (baseSvg) {
